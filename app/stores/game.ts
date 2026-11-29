@@ -26,6 +26,7 @@ interface Item {
 	group: string
 	stack: number
 	count: number
+	costs?: { id: string, count: number }[]
 	prodCounts: number[]
 	prodSelectedCount: number
 	manualCounts: number[]
@@ -101,6 +102,8 @@ export const useGameStore = defineStore('game', {
 		unlockedProdIds: [] as string[],
 		unlockedManualIds: [] as string[],
 		unlockedStorageIds: [] as string[],
+
+		selectedItem: null as Item | null,
 	}),
 
 	getters: {
@@ -181,6 +184,8 @@ export const useGameStore = defineStore('game', {
 				})),
 
 				unlockedItemIds: this.unlockedItemIds,
+
+				selectedItemId: this.selectedItem?.id,
 			}
 
 			return this.encryptData(localData)
@@ -304,6 +309,10 @@ export const useGameStore = defineStore('game', {
 					? Object.entries(itemData.reqs).map(([id, count]) => ({ id, count: Number(count) }))
 					: undefined
 
+				const itemCosts = itemData.costs
+					? Object.entries(itemData.costs).map(([id, count]) => ({ id, count: Number(count) }))
+					: undefined
+
 				const newItem: Item = {
 
 					id: itemData.id,
@@ -314,6 +323,7 @@ export const useGameStore = defineStore('game', {
 					group: itemData.group,
 					stack: itemData.stack || Infinity,
 					count: itemData.initialCount || 0,
+					costs: itemCosts,
 					prodCounts: [1, 5, 10],
 					prodSelectedCount: 1,
 					manualCounts: [1, 5, 10],
@@ -345,6 +355,8 @@ export const useGameStore = defineStore('game', {
 
 			this.itemMap = {}
 			this.items.forEach(item => { this.itemMap[item.id] = item })
+
+			this.selectedItem = this.items[0]
 
 			// Recipes
 
@@ -494,6 +506,8 @@ export const useGameStore = defineStore('game', {
 					this.unlockedStorageIds = decryptedLocalData.unlockedStorageIds.filter((id: unknown): id is string =>
 						typeof id === 'string' && this.storages.some(storage => storage.id === id))
 				}
+
+				if (decryptedLocalData.selectedItemId) this.selectedItem = this.itemMap[decryptedLocalData.selectedItemId]
 			}
 
 			// Update state
@@ -564,7 +578,7 @@ export const useGameStore = defineStore('game', {
 
 			// Prods
 
-			this.items.forEach(item => {
+			this.items.filter(candidate => this.prodRates[candidate.id] > 0).forEach(item => {
 
 				const rate = this.prodRates[item.id]
 				item.count += rate * deltaSeconds
@@ -833,6 +847,38 @@ export const useGameStore = defineStore('game', {
 		// Victory actions
 
 		victoryDelete(index: number) { this.victories.splice(index, 1) },
+
+		// Mission actions
+
+		canCompleteMission(item: Item): number {
+
+			if (item.count > 0) return -1
+
+			if (item.costs) {
+				for (const cost of item.costs) {
+					const costItem = this.itemMap[cost.id]
+					if (!costItem || costItem.count < cost.count) return -2
+				}
+			}
+
+			return 0
+		},
+
+		completeMission(item: Item): void {
+
+			if (this.canCompleteMission(item) !== 0) return
+
+			if (item.costs) {
+				for (const cost of item.costs) {
+					const costItem = this.itemMap[cost.id]
+					if (costItem) costItem.count -= cost.count
+				}
+			}
+
+			item.count += 1
+
+			this.checkForNewUnlocks()
+		},
 
 		// Prod actions
 

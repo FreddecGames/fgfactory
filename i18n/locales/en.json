@@ -49,11 +49,15 @@
 		"close": "Close"
 	},
 
-	"labels":{
-		"noContent": "No entry for the moment. You have to complete some missions first ;)",
+	"tabs":{
+		"item": "Items",
+		"machine": "Machines",
+		"mission": "Missions"
+	},
+
+	"mission":{
 		"objectives": "Objectives",
-		"complete": "Complete",
-		"noCost": "No cost",
-		"noInput": "No input"
+		"noObjective": "No objective",
+		"complete": "Complete"
 	}
 }

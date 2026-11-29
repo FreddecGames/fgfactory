@@ -23,10 +23,6 @@ export default defineNuxtConfig({
 		preset: 'github-pages'
 	},
 
-	routeRules: {
-		'/': { redirect: { to: '/mission', statusCode: 301 } }
-	},
-
 	i18n: {
 		locales: [
 			{ code: 'en', file: 'en.json' }

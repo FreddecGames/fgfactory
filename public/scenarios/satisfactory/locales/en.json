@@ -1,15 +1,7 @@
 {
 	"groups": {
 
-        "onboarding": "Installation",
-
-		"energy": "Energy",
-		"iron": "Iron Production",
-		"copper": "Copper Production",
-		"machine": "Machines",
-
-		"extraction": "Extraction",
-		"transformed": "Transformed"
+        "onboarding": "Installation"
 	},
 
 	"desc":{
@@ -21,17 +13,6 @@
 	"items": {
 
 		"onboarding_0": "Start Here",
-		"onboarding_1": "Step #1",
-
-		"energy": "Energy",
-
-		"iron": "Iron",
-		"iron_ingot": "Iron Ingot",
-
-		"copper": "Copper",
-
-		"generator_0": "Generator Mk.0",
-		"miner_0": "Miner Mk.0",
-		"smelter_0": "Smelter Mk.0"
+		"onboarding_1": "Step #1"
 	}
 }
