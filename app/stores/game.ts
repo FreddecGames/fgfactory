@@ -19,8 +19,6 @@ interface Victory {
 interface Item {
 
 	id: string
-	img: string
-	name: string
 	type: string
 	reqs?: { id: string, count: number }[]
 	group: string
@@ -103,12 +101,38 @@ export const useGameStore = defineStore('game', {
 		unlockedManualIds: [] as string[],
 		unlockedStorageIds: [] as string[],
 
+		// Displaying
+		
 		selectedItem: null as Item | null,
+
+		menuMissionOpen: false,
+		menuItemOpen: false,
+		menuMachineOpen: false,
 	}),
 
 	getters: {
 
 		scenarios: () => AVAILABLE_SCENARIOS,
+
+		itemImgs: (state) => {
+
+			const imgs: Record<string, string> = {}
+
+			for (const item of state.items)
+				imgs[item.id] = `/civfactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
+
+			return imgs
+		},
+
+		itemNames: (state) => {
+
+			const names: Record<string, string> = {}
+
+			for (const item of state.items)
+				names[item.id] = `items.${item.id}`
+
+			return names
+		},
 	},
 
 	actions: {
@@ -159,7 +183,7 @@ export const useGameStore = defineStore('game', {
 				totalPlayTime: this.totalPlayTime,
 				currentScenarioId: this.currentScenarioId,
 
-				items: this.items.filter(i => i.count > 0).map(i => ({
+				items: this.items.filter(i => this.unlockedItemIds.includes(i.id)).map(i => ({
 					id: i.id,
 					count: i.count,
 					prodSelectedCount: i.prodSelectedCount,
@@ -316,8 +340,6 @@ export const useGameStore = defineStore('game', {
 				const newItem: Item = {
 
 					id: itemData.id,
-					img: `/civfactory/scenarios/${this.currentScenarioId}/img/${itemData.id}.png`,
-					name: `items.${itemData.id}`,
 					type: itemData.type,
 					reqs: itemReqs,
 					group: itemData.group,
@@ -425,7 +447,9 @@ export const useGameStore = defineStore('game', {
 			// Saved data
 
 			if (decryptedLocalData) {
-			
+				
+				console.log(decryptedLocalData)
+
 				if (decryptedLocalData.lastSaveDate !== undefined) this.lastSaveDate = decryptedLocalData.lastSaveDate
 				if (decryptedLocalData.customGameName !== undefined) this.customGameName = decryptedLocalData.customGameName
 
@@ -578,7 +602,7 @@ export const useGameStore = defineStore('game', {
 
 			// Prods
 
-			this.items.filter(candidate => this.prodRates[candidate.id] > 0).forEach(item => {
+			this.items.filter(candidate => candidate.count < this.maxCapacities[candidate.id] && this.prodRates[candidate.id] > 0).forEach(item => {
 
 				const rate = this.prodRates[item.id]
 				item.count += rate * deltaSeconds
@@ -658,16 +682,17 @@ export const useGameStore = defineStore('game', {
 
 			const rates: Record<string, number> = {}
 
+			for (const item of this.items)
+				rates[item.id] = 0
+
 			for (const prod of this.prods) {
-				
-				if (prod.assignedCount < 1) continue
 
 				if (prod.inputs) {
 					for (const input of prod.inputs) {
 						rates[input.id] = (rates[input.id] ?? 0) - input.count * prod.assignedCount
 					}
 				}
-
+				
 				for (const output of prod.outputs) {
 					rates[output.id] = (rates[output.id] ?? 0) + output.count * prod.assignedCount
 				}
@@ -1030,6 +1055,17 @@ export const useGameStore = defineStore('game', {
 
 			this.updateAvailableCounts()
 			this.updateMaxCapacities()
+		},
+
+		// Displaying
+
+		selectItem(itemId: string): void {
+
+			this.selectedItem = this.itemMap[itemId]
+			
+			this.menuMissionOpen = false
+			this.menuItemOpen = false
+			this.menuMachineOpen = false
 		},
 	}
 })

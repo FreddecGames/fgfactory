@@ -36,6 +36,13 @@ export default defineAppConfig({
 				{ class: { overlay: 'grid place-items-center p-3 sm:py-3' }, },
 			],
 		},
+		alert: {
+			slots: {
+				root: 'relative overflow-hidden w-full rounded-lg px-2.5 flex gap-2.5',
+				icon: 'shrink-0 size-4',
+				description: 'font-medium text-xs opacity-90',
+			},
+		},
 		input: {
 			variants: {
 				size: {

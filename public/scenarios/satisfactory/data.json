@@ -1,4 +1,6 @@
 {
+	"winConditions":{ "end":1 },
+
 	"items":[
 
 		{ "id":"onboarding_0", "type":"mission", "group":"onboarding", "stack":1
@@ -6,9 +8,43 @@
 		{ "id":"onboarding_1", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_0":1 },
 		  "costs":{ "iron":10, "copper":10 }
+        },
+		{ "id":"onboarding_2", "type":"mission", "group":"onboarding", "stack":1,
+		  "reqs":{ "onboarding_1":1 },
+		  "costs":{ "biomass":10 }
+        },
+
+		{ "id":"iron", "type":"item", "group":"extracted", "stack":100,
+		  "reqs":{ "onboarding_0":1 }
+        },
+		{ "id":"copper", "type":"item", "group":"extracted", "stack":100,
+		  "reqs":{ "onboarding_0":1 }
+        },
+		{ "id":"biomass", "type":"item", "group":"extracted", "stack":100,
+		  "reqs":{ "onboarding_1":1 }
+        },
+
+		{ "id":"miner_0", "type":"machine", "group":"extractor", "stack":1,
+		  "reqs":{ "onboarding_1":1 },
+		  "coeff":1
         }
 	],
 
 	"recipes":[
+
+		{ "id":"iron", "seconds":1, "outputs":{ "iron":1 },
+		  "machines":[ "manual" ]
+		},
+		{ "id":"copper", "seconds":1, "outputs":{ "copper":1 },
+		  "machines":[ "manual" ]
+		},
+		{ "id":"biomass", "seconds":1, "outputs":{ "biomass":0.1 },
+		  "machines":[ "miner_0" ]
+		},
+
+		{ "id":"miner_0", "seconds":1, "outputs":{ "miner_0":1 },
+		  "inputs":{ "iron":10, "copper":10 },
+		  "machines":[ "manual" ]
+		}
 	]
 }

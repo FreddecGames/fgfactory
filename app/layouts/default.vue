@@ -240,8 +240,6 @@
 
 	// Data
 
-	const menuOpen = ref(false)
-
 	const groupedMissions = computed(() => {
 
 		return gameStore.items
@@ -286,13 +284,6 @@
 			return groups
 		}, {})
 	})
-
-	const selectItem = (itemId: string) => {
-
-		gameStore.selectedItem = gameStore.itemMap[itemId]
-		
-		menuOpen.value = false
-	}
 
 </script>
 
@@ -370,14 +361,16 @@
 
 					<div class="grid grid-cols-3 gap-2">
 
-						<UPopover v-model:open="menuOpen">
+						<!-- Missions -->
+						<UPopover v-model:open="gameStore.menuMissionOpen" mode="hover" enable-touch>
 
-							<UButton icon="i-lucide-award" :label="$t('tabs.mission')" variant="ghost" size="sm" block
+							<UButton icon="i-lucide-award" :label="$t('tabs.mission')" variant="soft" size="sm" block
 								:color="gameStore.selectedItem.type === 'mission' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedMissions).length === 0" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
+
 									<div v-for="(items, group) in groupedMissions" :key="group" class="space-y-2">
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
@@ -387,69 +380,104 @@
 
 												<UButton v-if="item.count > 0" variant="soft" color="success" size="sm" block
 													:disabled="true" class="flex items-center gap-2">
-													<img :src="item.img" class="size-3" />
-													<span class="flex-1">{{ $t(item.name) }}</span>
+													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
+													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
 													<UIcon name="i-lucide-award" />
 												</UButton>
 
 												<UButton v-else variant="soft" size="sm" block
 													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
 													:disabled="item.id === gameStore.selectedItem.id"
-													@click="selectItem(item.id)"
+													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
-													<img :src="item.img" class="size-3" />
-													<span class="flex-1">{{ $t(item.name) }}</span>
+													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
+													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
 													<UIcon v-if="item.count > 0" name="i-lucide-award" class="text-success" />
 												</UButton>
-												
+
 											</div>
 										</div>
 
 									</div>
+
 								</div>
 							</template>
+
 						</UPopover>
 
-						<UPopover>
-							<UButton icon="i-lucide-boxes" :label="$t('tabs.item')" variant="ghost" size="sm" block
+						<!-- Items -->
+						<UPopover v-model:open="gameStore.menuItemOpen" mode="hover" enable-touch>
+
+							<UButton icon="i-lucide-boxes" :label="$t('tabs.item')" variant="soft" size="sm" block
 								:color="gameStore.selectedItem.type === 'item' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedItems).length === 0" />
+
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
+
+									<div v-if="Object.keys(groupedItems).length === 0" class="text-xs text-center italic text-muted">{{ $t('item.noItem') }}</div>
+
 									<div v-for="(items, group) in groupedItems" :key="group" class="space-y-2">
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
 
 										<div class="grid grid-cols-2 gap-1">
-											<UButton v-for="item in items" :key="item.id" color="neutral" variant="soft" size="sm"
-												:label="$t(item.name)"
-												:disabled="item.id === gameStore.selectedItem.id"
-												@click="selectItem(item.id)" />
+											<div v-for="item in items" :key="item.id">
+
+												<UButton variant="soft" size="sm" block
+													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
+													@click="gameStore.selectItem(item.id)"
+													class="flex items-center gap-2">
+													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
+													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
+													<span>{{ gameStore.itemMap[item.id].count.toFixed(1) }}</span>
+												</UButton>
+
+											</div>
 										</div>
 
 									</div>
+
 								</div>
 							</template>
+
 						</UPopover>
 
-						<UPopover>
-							<UButton icon="i-lucide-factory" :label="$t('tabs.machine')" variant="ghost" size="sm" block
+						<!-- Machines -->
+						<UPopover v-model:open="gameStore.menuMachineOpen" mode="hover" enable-touch>
+
+							<UButton icon="i-lucide-factory" :label="$t('tabs.machine')" variant="soft" size="sm" block
 								:color="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'storer' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedMachines).length === 0" />
+
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
+
+									<div v-if="Object.keys(groupedMachines).length === 0" class="text-xs text-center italic text-muted">{{ $t('machine.noMachine') }}</div>
+
 									<div v-for="(items, group) in groupedMachines" :key="group" class="space-y-2">
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
 
 										<div class="grid grid-cols-2 gap-1">
-											<UButton v-for="item in items" :key="item.id" color="neutral" variant="soft" size="sm"
-												:label="$t(item.name)"
-												:disabled="item.id === gameStore.selectedItem.id"
-												@click="selectItem(item.id)" />
+											<div v-for="item in items" :key="item.id">
+
+												<UButton variant="soft" size="sm" block
+													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
+													:disabled="item.id === gameStore.selectedItem.id"
+													@click="gameStore.selectItem(item.id)"
+													class="flex items-center gap-2">
+													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
+													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
+													<UBadge size="xs" variant="subtle" :color="gameStore.availableCounts[item.id] > 0 ? 'success' : ''">{{ gameStore.availableCounts[item.id] }}</UBadge>
+													<span>{{ gameStore.itemMap[item.id].count.toFixed(1) }}</span>
+												</UButton>
+
+											</div>
 										</div>
 
 									</div>
+
 								</div>
 							</template>
 						</UPopover>

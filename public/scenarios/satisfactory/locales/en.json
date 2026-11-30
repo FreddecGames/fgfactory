@@ -1,18 +1,30 @@
 {
 	"groups": {
 
-        "onboarding": "Installation"
+        "onboarding": "Installation",
+
+        "extracted": "Extracted",
+
+        "extractor": "Extractors"
 	},
 
 	"desc":{
 
 		"onboarding_0": "Crash-landed on an alien world with nothing but a massive student debt to the ruthless megacorporation \"Big Company\", your mission is to pave over this paradise. You will mine ores and automate production lines so complex they make your brain hurt. To meet absurdly escalating corporate quotas, you must finalize the project and ship off millions of useless widgets to achieve your ultimate dream: winning the coveted \"Employee of the Month\" plaque.",
-		"onboarding_1": ""
+		"onboarding_1": "Let's start at the beginning. The only thing you can do right now is manually craft the required items. Let's do it! Tip: use the x10 button to make it faster!",
+		"onboarding_2": ""
 	},
 
 	"items": {
 
 		"onboarding_0": "Start Here",
-		"onboarding_1": "Step #1"
+		"onboarding_1": "Step #1",
+		"onboarding_2": "Step #2",
+
+		"iron": "Iron",
+		"copper": "Copper",
+		"biomass": "Biomass",
+
+		"miner_0": "Pickaxe"
 	}
 }

@@ -58,6 +58,25 @@
 	"mission":{
 		"objectives": "Objectives",
 		"noObjective": "No objective",
-		"complete": "Complete"
+		"complete": "Complete",
+		"completed": "Completed"
+	},
+
+	"item":{
+		"noItem": "No item available for now",
+		"production": "Production balance",
+		"stock": "Stock",
+		"prods": "Automated production",
+		"prodInputs": "Inputs",
+		"prodOutputs": "Outputs",
+		"manuals": "Manual crafting",
+		"manualInputs": "Inputs",
+		"noInput": "No input"
+	},
+
+	"machine":{
+		"noMachine": "No machine available for now",
+		"available": "Not assigned",
+		"stock": "Stock"
 	}
 }
