@@ -1,6 +1,7 @@
 // ./app/stores/game.ts
 
 import { defineStore } from 'pinia'
+import { setTransitionHooks } from 'vue'
 
 const LOCAL_DATA_NAME = 'civfactory_save'
 
@@ -27,6 +28,8 @@ interface Item {
 	costs?: { id: string, count: number }[]
 	prodCounts: number[]
 	prodSelectedCount: number
+	linkCounts: number[]
+	linkSelectedCount: number
 	manualCounts: number[]
 	manualSelectedCount: number
 	storageCounts: number[]
@@ -39,7 +42,28 @@ interface Prod {
 	inputs?: { id: string, count: number }[]
 	outputs: { id: string, count: number }[]
 	machineId: string
+	seconds: number
 	assignedCount: number
+	isProcessing: boolean
+	processCount: number
+	remainingSeconds: number
+}
+
+interface Link {
+
+	id: string
+	sourceId: string
+	destId: string
+	prodId: string
+	conveyorId: string
+	capacity: number
+	seconds: number
+	assignedCount: number
+	isProcessing: boolean
+	processCount: number
+	remainingSeconds: number
+	max: number
+	count: number
 }
 
 interface Manual {
@@ -87,10 +111,12 @@ export const useGameStore = defineStore('game', {
 
 		items: [] as Item[],
 		prods: [] as Prod[],
+		links: [] as Link[],
 		manuals: [] as Manual[],
 		storages: [] as Storage[],
 
 		itemMap: {} as Record<string, Item>,
+		linkMap: {} as Record<string, Item>,
 
 		prodRates: {} as Record<string, number>,
 		maxCapacities: {} as Record<string, number>,
@@ -98,6 +124,7 @@ export const useGameStore = defineStore('game', {
 
 		unlockedItemIds: [] as string[],
 		unlockedProdIds: [] as string[],
+		unlockedLinkIds: [] as string[],
 		unlockedManualIds: [] as string[],
 		unlockedStorageIds: [] as string[],
 
@@ -187,6 +214,7 @@ export const useGameStore = defineStore('game', {
 					id: i.id,
 					count: i.count,
 					prodSelectedCount: i.prodSelectedCount,
+					linkSelectedCount: i.linkSelectedCount,
 					manualSelectedCount: i.manualSelectedCount,
 					storageSelectedCount: i.storageSelectedCount,
 				})),
@@ -200,6 +228,18 @@ export const useGameStore = defineStore('game', {
 				prods: this.prods.filter(p => p.assignedCount > 0).map(p => ({
 					id: p.id, 
 					assignedCount: p.assignedCount || 0,
+					isProcessing: p.isProcessing,
+					processCount: p.processCount || 0,
+					remainingSeconds: p.remainingSeconds || 0,
+				})),
+
+				links: this.links.filter(l => l.assignedCount > 0).map(l => ({
+					id: l.id,
+					count: l.count,
+					assignedCount: l.assignedCount || 0,
+					isProcessing: l.isProcessing,
+					processCount: l.processCount || 0,
+					remainingSeconds: l.remainingSeconds || 0,
 				})),
 
 				storages: this.storages.filter(s => s.assignedCount > 0).map(s => ({
@@ -267,6 +307,7 @@ export const useGameStore = defineStore('game', {
 
 			this.items = []
 			this.prods = []
+			this.links = []
 			this.manuals = []
 			this.storages = []
 
@@ -348,6 +389,8 @@ export const useGameStore = defineStore('game', {
 					costs: itemCosts,
 					prodCounts: [1, 5, 10],
 					prodSelectedCount: 1,
+					linkCounts: [1, 5, 10],
+					linkSelectedCount: 1,
 					manualCounts: [1, 5, 10],
 					manualSelectedCount: 1,
 					storageCounts: [1, 5, 10],
@@ -383,6 +426,7 @@ export const useGameStore = defineStore('game', {
 			// Recipes
 
 			this.prods = []
+			this.links = []
 			this.manuals = []
 
 			scenarioData.recipes.forEach((recipeData: any) => {
@@ -418,12 +462,12 @@ export const useGameStore = defineStore('game', {
 						const seconds = Number(recipeData.seconds) || 0
 
 						const prodOutputs = Object.entries(recipeData.outputs).map(([id, count]) =>
-							({ id, count: Number(count) * coeff / seconds }))
+							({ id, count: Number(count) }))
 
 						const prodInputs = [
 							...(recipeData.inputs
 								? Object.entries(recipeData.inputs).map(([id, count]) =>
-									({ id, count: Number(count) * coeff / seconds }))
+									({ id, count: Number(count) }))
 								: []),
 							...(machineData.energy
 								? Object.entries(machineData.energy).map(([id, count]) => ({ id, count: Number(count) }))
@@ -436,13 +480,55 @@ export const useGameStore = defineStore('game', {
 							inputs: prodInputs.length > 0 ? prodInputs : undefined,
 							outputs: prodOutputs,
 							machineId: machineId,
+							seconds: seconds / coeff,
 							assignedCount: 0,
+							isProcessing: false,
+							processCount: 0,
+							remainingSeconds: 0,
 						}
 
 						this.prods.push(newProd)
+
+						if (prodInputs.length > 0) {
+							for (const input of prodInputs) {
+
+								const inputData = scenarioData.items.find((candidate: any) => candidate.id === input.id)
+								if (inputData.conveyors && inputData.conveyors.length > 0) {
+									inputData.conveyors.forEach((conveyorId: string) => {
+
+										const conveyorData = scenarioData.items.find(candidate => candidate.id === conveyorId)
+
+										for (const output of prodOutputs) {
+
+											const newLink: Link = {
+
+												id: `${input.id}_${newProd.id}`,
+												sourceId: input.id,
+												destId: output.id,
+												prodId: newProd.id,
+												conveyorId: conveyorId,
+												capacity: conveyorData.capacity,
+												seconds: Number(conveyorData.seconds) || 0,
+												assignedCount: 0,
+												isProcessing: false,
+												processCount: 0,
+												remainingSeconds: 0,
+												max: inputData.stack,
+												count: 0,
+											}
+
+											this.links.push(newLink)
+										}
+									})
+								}
+							}
+						}
 					}
 				})
 			})
+
+			this.linkMap = {}
+			this.links.forEach(link => { this.linkMap[link.id] = link })
 
 			// Saved data
 
@@ -475,6 +561,7 @@ export const useGameStore = defineStore('game', {
 						if (item) {
 							item.count = savedItem.count ?? 0
 							item.prodSelectedCount = savedItem.prodSelectedCount ?? 1
+							item.linkSelectedCount = savedItem.linkSelectedCount ?? 1
 							item.manualSelectedCount = savedItem.manualSelectedCount ?? 1
 							item.storageSelectedCount = savedItem.storageSelectedCount ?? 1
 						}
@@ -485,7 +572,23 @@ export const useGameStore = defineStore('game', {
 					decryptedLocalData.prods.forEach((savedProd: any) => {
 						const prod = this.prods.find(s => s.id === savedProd.id)
 						if (prod) {							
-							prod.assignedCount = savedProd.assignedCount ?? 0
+							prod.assignedCount = savedProd.assignedCount || 0
+							prod.isProcessing = savedProd.isProcessing || false
+							prod.processCount = savedProd.processCount || 0
+							prod.remainingSeconds = savedProd.remainingSeconds || 0
+						}
+					})
+				}
+
+				if (decryptedLocalData.links) {
+					decryptedLocalData.links.forEach((savedLink: any) => {
+						const link = this.links.find(s => s.id === savedLink.id)
+						if (link) {
+							link.count = savedLink.count || 0
+							link.assignedCount = savedLink.assignedCount || 0
+							link.isProcessing = savedLink.isProcessing || false
+							link.processCount = savedLink.processCount || 0
+							link.remainingSeconds = savedLink.remainingSeconds || 0
 						}
 					})
 				}
@@ -511,6 +614,7 @@ export const useGameStore = defineStore('game', {
 				}
 
 				this.unlockedProdIds = []
+				this.unlockedLinkIds = []
 				this.unlockedManualIds = []
 				this.unlockedStorageIds = []
 
@@ -521,6 +625,10 @@ export const useGameStore = defineStore('game', {
 				if (Array.isArray(decryptedLocalData.unlockedProdIds)) {
 					this.unlockedProdIds = decryptedLocalData.unlockedProdIds.filter((id: unknown): id is string =>
 						typeof id === 'string' && this.prods.some(prod => prod.id === id))
+				}
+				if (Array.isArray(decryptedLocalData.unlockedLinkIds)) {
+					this.unlockedLinkIds = decryptedLocalData.unlockedLinkIds.filter((id: unknown): id is string =>
+						typeof id === 'string' && this.links.some(link => link.id === id))
 				}
 				if (Array.isArray(decryptedLocalData.unlockedManualIds)) {
 					this.unlockedManualIds = decryptedLocalData.unlockedManualIds.filter((id: unknown): id is string =>
@@ -600,16 +708,102 @@ export const useGameStore = defineStore('game', {
 				}
 			})
 
+			// Links
+
+			this.links.filter(link => link.assignedCount > 0).forEach(link => {
+
+				if (!link.isProcessing) {
+
+					let processCount = Math.min(Math.floor(this.itemMap[link.sourceId].count / link.capacity), link.assignedCount)
+					processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
+
+					if (processCount > 0) {
+
+						this.itemMap[link.sourceId].count -= link.capacity * processCount
+
+						link.isProcessing = true
+						link.processCount = processCount
+						link.remainingSeconds = link.seconds
+					}
+					else {
+
+						link.isProcessing = false
+						link.processCount = 0
+						link.remainingSeconds = 0
+					}
+				}
+
+				if (link.isProcessing) {
+
+					link.remainingSeconds -= deltaSeconds
+					if (link.remainingSeconds <= 0) {
+
+						link.count += link.capacity * link.processCount
+						if (link.count > link.max) link.count = link.max
+
+						link.isProcessing = false
+						link.processCount = 0
+						link.remainingSeconds = 0
+					}
+				}
+			})
+
 			// Prods
 
-			this.items.filter(candidate => candidate.count < this.maxCapacities[candidate.id] && this.prodRates[candidate.id] > 0).forEach(item => {
+			this.prods.filter(prod => prod.assignedCount > 0).forEach(prod => {
 
-				const rate = this.prodRates[item.id]
-				item.count += rate * deltaSeconds
+				if (!prod.isProcessing) {
 
-				const maximum = this.maxCapacities[item.id] ?? item.stack
-				if (item.count > maximum) item.count = maximum
-				if (item.count < 0) item.count = 0
+					let processCount = prod.assignedCount
+
+					if (prod.inputs) {
+						for (const input of prod.inputs) {
+							const link = this.linkMap[input.id + '_' + prod.id]
+							processCount = Math.min(Math.floor(link.count / input.count), processCount)
+						}
+					}
+
+					for (const output of prod.outputs) {
+						processCount = Math.min(Math.floor((this.maxCapacities[output.id] - this.itemMap[output.id].count) / output.count), processCount)
+					}
+
+					if (processCount > 0) {
+
+						if (prod.inputs) {
+							for (const input of prod.inputs) {
+								const link = this.linkMap[input.id + '_' + prod.id]
+								link.count -= input.count * processCount
+							}
+						}
+
+						prod.isProcessing = true
+						prod.processCount = processCount
+						prod.remainingSeconds = prod.seconds
+					}
+					else {
+
+						prod.isProcessing = false
+						prod.processCount = 0
+						prod.remainingSeconds = 0
+					}
+				}
+
+				if (prod.isProcessing) {
+
+					prod.remainingSeconds -= deltaSeconds
+					if (prod.remainingSeconds <= 0) {
+
+						for (const output of prod.outputs) {
+							
+							this.itemMap[output.id].count += output.count * prod.processCount
+							if (this.itemMap[output.id].count > this.maxCapacities[output.id]) this.itemMap[output.id].count = this.maxCapacities[output.id]
+						}
+
+						prod.isProcessing = false
+						prod.processCount = 0
+						prod.remainingSeconds = 0
+					}
+				}
 			})
 
 			// Victory
@@ -698,6 +892,11 @@ export const useGameStore = defineStore('game', {
 				}
 			}
 
+			for (const link of this.links) {
+
+				rates[link.sourceId] = (rates[link.sourceId] ?? 0) - link.capacity * link.assignedCount
+			}
+
 			this.prodRates = rates
 		},
 
@@ -721,7 +920,7 @@ export const useGameStore = defineStore('game', {
 			const counts: Record<string, number> = {}
 
 			for (const item of this.items) {
-				if (item.type === 'machine' || item.type === 'storer')
+				if (item.type === 'machine' || item.type === 'conveyor' || item.type === 'storer')
 					counts[item.id] = item.count
 			}
 
@@ -732,6 +931,15 @@ export const useGameStore = defineStore('game', {
 
 				if (counts[prod.machineId] === undefined) counts[prod.machineId] = this.itemMap[prod.machineId]?.count ?? 0
 				counts[prod.machineId] = (counts[prod.machineId] ?? 0) - prod.assignedCount
+			}
+
+			for (const link of this.links) {
+				
+				if (link.assignedCount < 1)
+					continue
+
+				if (counts[link.conveyorId] === undefined) counts[link.conveyorId] = this.itemMap[link.conveyorId]?.count ?? 0
+				counts[link.conveyorId] = (counts[link.conveyorId] ?? 0) - link.assignedCount
 			}
 
 			for (const storage of this.storages) {
@@ -811,6 +1019,28 @@ export const useGameStore = defineStore('game', {
 			}
 
 			if (hasNewUnlock) this.unlockedProdIds = [...unlockedProdIds]
+
+			// Links
+
+			hasNewUnlock = false
+
+			const unlockedLinkIds = new Set(this.unlockedLinkIds)
+
+			for (const link of this.links) {
+
+				let requirementsMet = true
+
+				if (!this.unlockedItemIds.includes(link.conveyorId)) requirementsMet = false
+				if (!this.unlockedItemIds.includes(link.sourceId)) requirementsMet = false
+				if (!this.unlockedProdIds.includes(link.prodId)) requirementsMet = false
+
+				if (requirementsMet && !unlockedLinkIds.has(link.id)) {
+					unlockedLinkIds.add(link.id)
+					hasNewUnlock = true
+				}
+			}
+
+			if (hasNewUnlock) this.unlockedLinkIds = [...unlockedLinkIds]
 
 			// Manuals
 
@@ -909,14 +1139,8 @@ export const useGameStore = defineStore('game', {
 
 		canAssignProdMachine(prod: Prod, count: number): number {
 
-			if (this.availableCounts[prod.machineId] < count) return -1
-
-			if (prod.inputs) {
-				for (const input of prod.inputs) {
-					const netRate = this.prodRates[input.id] ?? 0
-					if (netRate - input.count * count < -0.000001) return -2
-				}
-			}
+			if (!Number.isFinite(count) || count < 1) return -1
+			if (this.availableCounts[prod.machineId] < count) return -2
 
 			return 0
 		},
@@ -928,18 +1152,12 @@ export const useGameStore = defineStore('game', {
 			prod.assignedCount += count
 
 			this.updateAvailableCounts()
-			this.updateProdRates()
 		},
 
 		canUnassignProdMachine(prod: Prod, count: number = 1): number {
 			
 			if (!Number.isFinite(count) || count < 1) return -1
 			if (prod.assignedCount < count) return -1
-
-			for (const output of prod.outputs) {
-				if ((this.prodRates[output.id] ?? 0) - output.count * count < -0.000001)
-					return -2
-			}
 
 			return 0
 		},
@@ -951,7 +1169,42 @@ export const useGameStore = defineStore('game', {
 			prod.assignedCount -= count
 
 			this.updateAvailableCounts()
-			this.updateProdRates()
+		},
+
+		// Link actions
+
+		canAssignLinkConveyor(link: Link, count: number): number {
+
+			if (!Number.isFinite(count) || count < 1) return -1
+			if (this.availableCounts[link.conveyorId] < count) return -2
+
+			return 0
+		},
+
+		assignLinkConveyor(link: Link, count: number = 1): void {
+
+			if (this.canAssignLinkConveyor(link, count) !== 0) return
+
+			link.assignedCount += count
+
+			this.updateAvailableCounts()
+		},
+
+		canUnassignLinkConveyor(link: Link, count: number = 1): number {
+			
+			if (!Number.isFinite(count) || count < 1) return -1
+			if (link.assignedCount < count) return -2
+
+			return 0
+		},
+
+		unassignLinkConveyor(link: Link, count: number = 1): void {
+
+			if (this.canUnassignLinkConveyor(link, count) !== 0) return
+
+			link.assignedCount -= count
+
+			this.updateAvailableCounts()
 		},
 
 		// Manual actions

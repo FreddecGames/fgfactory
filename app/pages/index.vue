@@ -1,5 +1,7 @@
 <script setup lang="ts">
 	
+	const { formatNumber } = useFormatNumber()
+
 	import { useGameStore } from '~/stores/game'
 
 	const gameStore = useGameStore()
@@ -11,22 +13,25 @@
 	<div v-if="gameStore.selectedItem.type === 'mission'" class="space-y-6">
 
 		<!-- Mission Title -->
-		<div class="flex items-center gap-2">
-			<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
-			<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
-		</div>
+		<div class="space-y-2">
 
-		<!-- Mission Description -->
-		<div class="rounded-md bg-neutral-900 p-2">
-			<span class="text-xs text-muted">{{ $t('desc.' + gameStore.selectedItem.id) }}</span>
+			<div class="flex items-center gap-2">
+				<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
+				<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
+			</div>
+
+			<div class="ring ring-default rounded-md bg-neutral-900 p-2">
+				<span class="text-xs text-muted">{{ $t('desc.' + gameStore.selectedItem.id) }}</span>
+			</div>
+
 		</div>
 
 		<!-- Mission Objectives -->
-		<div v-if="gameStore.selectedItem.count < 1" class="rounded-md bg-neutral-800/50 p-2 space-y-2">
+		<div v-if="gameStore.selectedItem.count < 1" class="space-y-2">
 
-			<h4 class="text-xs font-semibold text-neutral-400">{{ $t('mission.objectives') }}</h4>
+			<h4 class="text-xs uppercase font-semibold text-muted">{{ $t('mission.objectives') }}</h4>
 
-			<div class="grid grid-cols-2 gap-2">
+			<div class="ring ring-default rounded-md bg-neutral-900 p-2 grid grid-cols-2 gap-2">
 
 				<div class="flex flex-col gap-1 justify-end">
 
@@ -37,8 +42,8 @@
 						@click="gameStore.selectItem(cost.id)"
 						class="flex items-center gap-2">
 						<img :src="gameStore.itemImgs[cost.id]" class="size-3" />
-						<span class="flex-1 text-start">{{ $t(gameStore.itemNames[cost.id]) }}</span>
-						<span :class="gameStore.itemMap[cost.id].count < cost.count ? 'text-error' : 'text-success'">{{ gameStore.itemMap[cost.id].count.toFixed(1) }} / {{ cost.count }}</span>
+						<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[cost.id]) }}</span>
+						<span :class="gameStore.itemMap[cost.id].count < cost.count ? 'text-error' : 'text-success'">{{ formatNumber(gameStore.itemMap[cost.id].count) }} / {{ formatNumber(cost.count) }}</span>
 					</UButton>
 
 				</div>
@@ -59,10 +64,10 @@
 			:label="$t('mission.completed')" />
 
 	</div>
-	<div v-else-if="gameStore.selectedItem.type === 'item'" class="space-y-6">
+	<div v-else-if="gameStore.selectedItem.type === 'item' || gameStore.selectedItem.type === 'energy'" class="space-y-6">
 
 		<!-- Item Title -->
-		<div class="space-y-1">
+		<div class="space-y-2">
 
 			<span class="flex items-center gap-2">
 				<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
@@ -71,26 +76,26 @@
 
 			<div class="grid grid-cols-2 gap-2">
 
-				<div class="rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.production') }}</h4>
 
-					<span v-if="gameStore.prodRates[gameStore.selectedItem.id] > 0" class="text-success">+{{ gameStore.prodRates[gameStore.selectedItem.id] }} /s</span>
-					<span v-else-if="gameStore.prodRates[gameStore.selectedItem.id] < 0" class="text-error">{{ gameStore.prodRates[gameStore.selectedItem.id] }} /s</span>
-					<span v-else class="text-muted">{{ gameStore.prodRates[gameStore.selectedItem.id] }} /s</span>
+					<span v-if="gameStore.prodRates[gameStore.selectedItem.id] > 0" class="text-success font-semibold">+{{ formatNumber(gameStore.prodRates[gameStore.selectedItem.id]) }} /s</span>
+					<span v-else-if="gameStore.prodRates[gameStore.selectedItem.id] < 0" class="text-error font-semibold">{{ formatNumber(gameStore.prodRates[gameStore.selectedItem.id]) }} /s</span>
+					<span v-else class="text-muted font-semibold">{{ formatNumber(gameStore.prodRates[gameStore.selectedItem.id]) }} <small>/s</small></span>
 
 				</div>
 
-				<div class="rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.stock') }}</h4>
 
-					<span v-if="gameStore.selectedItem.count >= gameStore.maxCapacities[gameStore.selectedItem.id]" class="text-error">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else-if="gameStore.selectedItem.count > 0" class="text-white">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else-if="gameStore.selectedItem.count < 0" class="text-error">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else class="text-muted">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
+					<span v-if="gameStore.selectedItem.count >= gameStore.maxCapacities[gameStore.selectedItem.id]" class="text-error font-semibold">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else-if="gameStore.selectedItem.count > 0" class="text-white font-semibold">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else-if="gameStore.selectedItem.count < 0" class="text-error font-semibold">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else class="text-muted font-semibold">{{ formatNumber(gameStore.selectedItem.count) }}</span>
 
-					<span class="text-muted"> / {{ gameStore.maxCapacities[gameStore.selectedItem.id] }}</span>
+					<span class="text-muted font-semibold"> / {{ formatNumber(gameStore.maxCapacities[gameStore.selectedItem.id]) }}</span>
 
 				</div>
 				
@@ -101,11 +106,14 @@
 		<!-- Item Prods -->
 		<ItemProds :itemId="gameStore.selectedItem.id" />
 
+		<!-- Item Links -->
+		<ItemLinks :itemId="gameStore.selectedItem.id" />
+
 		<!-- Item Manuals -->
 		<ItemManuals :itemId="gameStore.selectedItem.id" />
 
 	</div>
-	<div v-else-if="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'storer'" class="space-y-6">
+	<div v-else-if="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer'" class="space-y-6">
 
 		<!-- Machine Title -->
 		<div class="space-y-1">
@@ -117,25 +125,25 @@
 
 			<div class="grid grid-cols-2 gap-2">
 
-				<div class="rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('machine.available') }}</h4>
 
-					<span v-if="gameStore.availableCounts[gameStore.selectedItem.id] > 0" class="text-success">{{ gameStore.availableCounts[gameStore.selectedItem.id] }}</span>
-					<span v-else class="text-muted">{{ gameStore.availableCounts[gameStore.selectedItem.id] }}</span>
+					<UBadge v-if="gameStore.availableCounts[gameStore.selectedItem.id] > 0" variant="subtle" color="success" size="xs">{{ formatNumber(gameStore.availableCounts[gameStore.selectedItem.id]) }}</UBadge>
+					<UBadge v-else variant="subtle" color="neutral" size="xs">{{ formatNumber(gameStore.availableCounts[gameStore.selectedItem.id]) }}</UBadge>
 
 				</div>
 
-				<div class="rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('machine.stock') }}</h4>
 
-					<span v-if="gameStore.selectedItem.count >= gameStore.maxCapacities[gameStore.selectedItem.id]" class="text-error">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else-if="gameStore.selectedItem.count > 0" class="text-white">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else-if="gameStore.selectedItem.count < 0" class="text-error">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
-					<span v-else class="text-muted">{{ gameStore.selectedItem.count.toFixed(1) }}</span>
+					<span v-if="gameStore.selectedItem.count >= gameStore.maxCapacities[gameStore.selectedItem.id]" class="text-error font-medium">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else-if="gameStore.selectedItem.count > 0" class="text-white font-medium">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else-if="gameStore.selectedItem.count < 0" class="text-error font-medium">{{ formatNumber(gameStore.selectedItem.count) }}</span>
+					<span v-else class="text-muted font-medium">{{ formatNumber(gameStore.selectedItem.count) }}</span>
 
-					<span v-if="gameStore.maxCapacities[gameStore.selectedItem.id] !== Infinity" class="text-muted"> / {{ gameStore.maxCapacities[gameStore.selectedItem.id] }}</span>
+					<span v-if="gameStore.maxCapacities[gameStore.selectedItem.id] !== Infinity" class="text-muted font-medium"> / {{ formatNumber(gameStore.maxCapacities[gameStore.selectedItem.id]) }}</span>
 
 				</div>
 

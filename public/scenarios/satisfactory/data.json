@@ -7,43 +7,133 @@
         },
 		{ "id":"onboarding_1", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_0":1 },
-		  "costs":{ "iron":10, "copper":10 }
+		  "costs":{ "iron_rod":10 }
         },
 		{ "id":"onboarding_2", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_1":1 },
-		  "costs":{ "biomass":10 }
+		  "costs":{ "iron_rod":20, "iron_plate":10 }
+        },
+		{ "id":"onboarding_3", "type":"mission", "group":"onboarding", "stack":1,
+		  "reqs":{ "onboarding_2":1 },
+		  "costs":{ "iron_rod":20, "iron_plate":20, "wire":20 }
+        },
+
+		{ "id":"energy", "type":"energy", "group":"energy", "stack":10000,
+		  "reqs":{ "onboarding_2":1 },
+		  "conveyors":[ "conveyor_energy" ]
         },
 
 		{ "id":"iron", "type":"item", "group":"extracted", "stack":100,
-		  "reqs":{ "onboarding_0":1 }
+		  "reqs":{ "onboarding_0":1 },
+		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"copper", "type":"item", "group":"extracted", "stack":100,
-		  "reqs":{ "onboarding_0":1 }
+		  "reqs":{ "onboarding_2":1 },
+		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"biomass", "type":"item", "group":"extracted", "stack":100,
-		  "reqs":{ "onboarding_1":1 }
+		  "reqs":{ "onboarding_2":1 },
+		  "conveyors":[ "conveyor_solid" ]
         },
 
-		{ "id":"miner_0", "type":"machine", "group":"extractor", "stack":1,
-		  "reqs":{ "onboarding_1":1 },
+		{ "id":"iron_ingot", "type":"item", "group":"transformed", "stack":100,
+		  "reqs":{ "onboarding_0":1 }
+        },
+		{ "id":"copper_ingot", "type":"item", "group":"transformed", "stack":100,
+		  "reqs":{ "onboarding_2":1 }
+        },
+		
+		{ "id":"iron_rod", "type":"item", "group":"component", "stack":100,
+		  "reqs":{ "onboarding_0":1 }
+        },
+		{ "id":"iron_plate", "type":"item", "group":"component", "stack":100,
+		  "reqs":{ "onboarding_1":1 }
+        },
+		{ "id":"wire", "type":"item", "group":"component", "stack":100,
+		  "reqs":{ "onboarding_2":1 }
+        },
+
+		{ "id":"generator_biomass", "type":"machine", "group":"generator",
+		  "reqs":{ "onboarding_2":1 },
 		  "coeff":1
+        },
+
+		{ "id":"miner_0", "type":"machine", "group":"extractor",
+		  "reqs":{ "onboarding_1":1 },
+		  "coeff":0.5
+        },
+
+		{ "id":"smelter", "type":"machine", "group":"transformer",
+		  "reqs":{ "onboarding_2":1 },
+		  "coeff":1, "energy":{ "energy":5 }
+        },
+
+		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic",
+		  "reqs":{ "onboarding_2":1 },
+		  "capacity":1, "seconds":1
+        },
+		{ "id":"conveyor_energy", "type":"conveyor", "group":"logistic",
+		  "reqs":{ "onboarding_2":1 },
+		  "capacity":1, "seconds":1
         }
 	],
 
 	"recipes":[
 
+		{ "id":"energy_biomass", "seconds":1, "outputs":{ "energy":30 },
+		  "inputs":{ "biomass":0.25 },
+		  "machines":[ "generator_biomass" ]
+		},
+
 		{ "id":"iron", "seconds":1, "outputs":{ "iron":1 },
-		  "machines":[ "manual" ]
+		  "machines":[ "manual", "miner_0" ]
 		},
 		{ "id":"copper", "seconds":1, "outputs":{ "copper":1 },
-		  "machines":[ "manual" ]
+		  "machines":[ "manual", "miner_0" ]
 		},
-		{ "id":"biomass", "seconds":1, "outputs":{ "biomass":0.1 },
+		{ "id":"biomass", "seconds":1, "outputs":{ "biomass":1 },
 		  "machines":[ "miner_0" ]
 		},
 
-		{ "id":"miner_0", "seconds":1, "outputs":{ "miner_0":1 },
-		  "inputs":{ "iron":10, "copper":10 },
+		{ "id":"iron_ingot", "seconds":2, "outputs":{ "iron_ingot":1 },
+		  "inputs":{ "iron":1 },
+		  "machines":[ "manual", "smelter" ]
+		},
+		{ "id":"copper_ingot", "seconds":2, "outputs":{ "copper_ingot":1 },
+		  "inputs":{ "copper":1 },
+		  "machines":[ "manual", "smelter" ]
+		},
+
+		{ "id":"iron_rod", "seconds":4, "outputs":{ "iron_rod":1 },
+		  "inputs":{ "iron_ingot":1 },
+		  "machines":[ "manual" ]
+		},
+		{ "id":"iron_plate", "seconds":3, "outputs":{ "iron_plate":2 },
+		  "inputs":{ "iron_ingot":3 },
+		  "machines":[ "manual" ]
+		},
+		{ "id":"wire", "seconds":2, "outputs":{ "wire":2 },
+		  "inputs":{ "copper_ingot":1 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"generator_biomass", "seconds":5, "outputs":{ "generator_biomass":1 },
+		  "inputs":{ "iron_rod":15, "iron_plate":15, "wire":25 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"miner_0", "seconds":5, "outputs":{ "miner_0":1 },
+		  "inputs":{ "iron_rod":4, "iron_plate":2 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"smelter", "seconds":5, "outputs":{ "smelter":1 },
+		  "inputs":{ "iron_rod":5, "wire":8 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"conveyor_solid", "seconds":5, "outputs":{ "conveyor_solid":1 },
+		  "inputs":{ "iron_plate":1 },
 		  "machines":[ "manual" ]
 		}
 	]

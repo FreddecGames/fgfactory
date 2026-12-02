@@ -1,6 +1,8 @@
 <script setup lang="ts">
 
 	import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+	
+	const { formatNumber } = useFormatNumber()
 
 	import { useGameStore } from '~/stores/game'
 
@@ -243,7 +245,7 @@
 	const groupedMissions = computed(() => {
 
 		return gameStore.items
-			.filter((item: any) => item.type === 'mission' && gameStore.unlockedItemIds.includes(item.id))
+			.filter((item: any) => item.type === 'mission')
 			.reduce((groups: Record<string, any[]>, item: any) => {
 
 			const group = item.group
@@ -258,7 +260,7 @@
 	const groupedItems = computed(() => {
 
 		return gameStore.items
-			.filter((item: any) => item.type === 'item' && gameStore.unlockedItemIds.includes(item.id))
+			.filter((item: any) => (item.type === 'item' || item.type === 'energy') && gameStore.unlockedItemIds.includes(item.id))
 			.reduce((groups: Record<string, any[]>, item: any) => {
 
 			const group = item.group
@@ -273,7 +275,7 @@
 	const groupedMachines = computed(() => {
 
 		return gameStore.items
-			.filter((item: any) => (item.type === 'machine' || item.type === 'storer') && gameStore.unlockedItemIds.includes(item.id))
+			.filter((item: any) => (item.type === 'machine' || item.type === 'conveyor' || item.type === 'storer') && gameStore.unlockedItemIds.includes(item.id))
 			.reduce((groups: Record<string, any[]>, item: any) => {
 
 			const group = item.group
@@ -366,7 +368,8 @@
 
 							<UButton icon="i-lucide-award" :label="$t('tabs.mission')" variant="soft" size="sm" block
 								:color="gameStore.selectedItem.type === 'mission' ? 'primary' : 'neutral'"
-								:disabled="Object.keys(groupedMissions).length === 0" />
+								:disabled="Object.keys(groupedMissions).length === 0"
+								:class="gameStore.selectedItem.type === 'mission' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -381,8 +384,14 @@
 												<UButton v-if="item.count > 0" variant="soft" color="success" size="sm" block
 													:disabled="true" class="flex items-center gap-2">
 													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
-													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
+													<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item.id]) }}</span>
 													<UIcon name="i-lucide-award" />
+												</UButton>
+
+												<UButton v-else-if="!gameStore.unlockedItemIds.includes(item.id)" variant="soft" color="neutral" size="sm" block
+													:disabled="true" class="flex items-center gap-2">
+													<UIcon name="i-lucide-lock" />
+													<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item.id]) }}</span>
 												</UButton>
 
 												<UButton v-else variant="soft" size="sm" block
@@ -391,7 +400,7 @@
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
 													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
-													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
+													<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item.id]) }}</span>
 													<UIcon v-if="item.count > 0" name="i-lucide-award" class="text-success" />
 												</UButton>
 
@@ -409,8 +418,9 @@
 						<UPopover v-model:open="gameStore.menuItemOpen" mode="hover" enable-touch>
 
 							<UButton icon="i-lucide-boxes" :label="$t('tabs.item')" variant="soft" size="sm" block
-								:color="gameStore.selectedItem.type === 'item' ? 'primary' : 'neutral'"
-								:disabled="Object.keys(groupedItems).length === 0" />
+								:color="gameStore.selectedItem.type === 'item' || gameStore.selectedItem.type === 'energy' ? 'primary' : 'neutral'"
+								:disabled="Object.keys(groupedItems).length === 0"
+								:class="gameStore.selectedItem.type === 'item' || gameStore.selectedItem.type === 'energy' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -428,9 +438,15 @@
 													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
+
 													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
-													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
-													<span>{{ gameStore.itemMap[item.id].count.toFixed(1) }}</span>
+													<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item.id]) }}</span>
+
+													<span v-if="item.count >= gameStore.maxCapacities[item.id]" class="text-error font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else-if="item.count > 0" class="text-white font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else-if="item.count < 0" class="text-error font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else class="text-muted font-semibold">{{ formatNumber(item.count) }}</span>
+													
 												</UButton>
 
 											</div>
@@ -447,8 +463,9 @@
 						<UPopover v-model:open="gameStore.menuMachineOpen" mode="hover" enable-touch>
 
 							<UButton icon="i-lucide-factory" :label="$t('tabs.machine')" variant="soft" size="sm" block
-								:color="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'storer' ? 'primary' : 'neutral'"
-								:disabled="Object.keys(groupedMachines).length === 0" />
+								:color="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer' ? 'primary' : 'neutral'"
+								:disabled="Object.keys(groupedMachines).length === 0"
+								:class="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -467,10 +484,18 @@
 													:disabled="item.id === gameStore.selectedItem.id"
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
+
 													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
-													<span class="flex-1 text-start">{{ $t(gameStore.itemNames[item.id]) }}</span>
-													<UBadge size="xs" variant="subtle" :color="gameStore.availableCounts[item.id] > 0 ? 'success' : ''">{{ gameStore.availableCounts[item.id] }}</UBadge>
-													<span>{{ gameStore.itemMap[item.id].count.toFixed(1) }}</span>
+													<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item.id]) }}</span>
+													<UBadge size="xs" variant="subtle" :color="gameStore.availableCounts[item.id] > 0 ? 'success' : 'neutral'">
+														<span :class="gameStore.availableCounts[item.id] <= 0 ? 'text-muted' : ''">{{ formatNumber(gameStore.availableCounts[item.id]) }}</span>
+													</UBadge>
+
+													<span v-if="item.count >= gameStore.maxCapacities[item.id]" class="text-error font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else-if="item.count > 0" class="text-white font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else-if="item.count < 0" class="text-error font-semibold">{{ formatNumber(item.count) }}</span>
+													<span v-else class="text-muted font-semibold">{{ formatNumber(item.count) }}</span>
+													
 												</UButton>
 
 											</div>
@@ -480,6 +505,7 @@
 
 								</div>
 							</template>
+
 						</UPopover>
 
 					</div>
@@ -489,7 +515,7 @@
 
 			<!-- Page Content -->
 			<div class="flex-1 flex flex-col">
-				<UContainer class="pt-[108px] pb-[48px] flex-1 sm:px-3 lg:px-3 max-w-sm mx-auto bg-neutral-900/70 px-3 flex flex-col space-y-6">
+				<UContainer class="pt-[96px] pb-[48px] flex-1 sm:px-3 lg:px-3 max-w-sm mx-auto bg-neutral-900/70 px-3 flex flex-col space-y-6">
 					<slot />
 				</UContainer>
 			</div>
