@@ -367,9 +367,9 @@
 						<UPopover v-model:open="gameStore.menuMissionOpen" mode="hover" enable-touch>
 
 							<UButton icon="i-lucide-award" :label="$t('tabs.mission')" variant="soft" size="sm" block
-								:color="gameStore.selectedItem.type === 'mission' ? 'primary' : 'neutral'"
+								:color="gameStore.selectedItem?.type === 'mission' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedMissions).length === 0"
-								:class="gameStore.selectedItem.type === 'mission' ? '' : 'text-muted'" />
+								:class="gameStore.selectedItem?.type === 'mission' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -395,8 +395,8 @@
 												</UButton>
 
 												<UButton v-else variant="soft" size="sm" block
-													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
-													:disabled="item.id === gameStore.selectedItem.id"
+													:color="item.id === gameStore.selectedItem?.id ? 'primary' : 'neutral'"
+													:disabled="item.id === gameStore.selectedItem?.id"
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
 													<img :src="gameStore.itemImgs[item.id]" class="size-3" />
@@ -418,9 +418,9 @@
 						<UPopover v-model:open="gameStore.menuItemOpen" mode="hover" enable-touch>
 
 							<UButton icon="i-lucide-boxes" :label="$t('tabs.item')" variant="soft" size="sm" block
-								:color="gameStore.selectedItem.type === 'item' || gameStore.selectedItem.type === 'energy' ? 'primary' : 'neutral'"
+								:color="gameStore.selectedItem?.type === 'item' || gameStore.selectedItem?.type === 'energy' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedItems).length === 0"
-								:class="gameStore.selectedItem.type === 'item' || gameStore.selectedItem.type === 'energy' ? '' : 'text-muted'" />
+								:class="gameStore.selectedItem?.type === 'item' || gameStore.selectedItem?.type === 'energy' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -435,7 +435,7 @@
 											<div v-for="item in items" :key="item.id">
 
 												<UButton variant="soft" size="sm" block
-													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
+													:color="item.id === gameStore.selectedItem?.id ? 'primary' : 'neutral'"
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
 
@@ -463,9 +463,9 @@
 						<UPopover v-model:open="gameStore.menuMachineOpen" mode="hover" enable-touch>
 
 							<UButton icon="i-lucide-factory" :label="$t('tabs.machine')" variant="soft" size="sm" block
-								:color="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer' ? 'primary' : 'neutral'"
+								:color="gameStore.selectedItem?.type === 'machine' || gameStore.selectedItem?.type === 'conveyor' || gameStore.selectedItem?.type === 'storer' ? 'primary' : 'neutral'"
 								:disabled="Object.keys(groupedMachines).length === 0"
-								:class="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer' ? '' : 'text-muted'" />
+								:class="gameStore.selectedItem?.type === 'machine' || gameStore.selectedItem?.type === 'conveyor' || gameStore.selectedItem?.type === 'storer' ? '' : 'text-muted'" />
 
 							<template #content>
 								<div class="w-100 p-2 space-y-4">
@@ -480,8 +480,8 @@
 											<div v-for="item in items" :key="item.id">
 
 												<UButton variant="soft" size="sm" block
-													:color="item.id === gameStore.selectedItem.id ? 'primary' : 'neutral'"
-													:disabled="item.id === gameStore.selectedItem.id"
+													:color="item.id === gameStore.selectedItem?.id ? 'primary' : 'neutral'"
+													:disabled="item.id === gameStore.selectedItem?.id"
 													@click="gameStore.selectItem(item.id)"
 													class="flex items-center gap-2">
 

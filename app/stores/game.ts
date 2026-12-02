@@ -1,7 +1,6 @@
 // ./app/stores/game.ts
 
 import { defineStore } from 'pinia'
-import { setTransitionHooks } from 'vue'
 
 const LOCAL_DATA_NAME = 'civfactory_save'
 
@@ -421,7 +420,7 @@ export const useGameStore = defineStore('game', {
 			this.itemMap = {}
 			this.items.forEach(item => { this.itemMap[item.id] = item })
 
-			this.selectedItem = this.items[0]
+			this.selectedItem = this.items[0] ?? null
 
 			// Recipes
 
@@ -639,7 +638,9 @@ export const useGameStore = defineStore('game', {
 						typeof id === 'string' && this.storages.some(storage => storage.id === id))
 				}
 
-				if (decryptedLocalData.selectedItemId) this.selectedItem = this.itemMap[decryptedLocalData.selectedItemId]
+				if (typeof decryptedLocalData.selectedItemId === 'string') {
+					this.selectedItem = this.itemMap[decryptedLocalData.selectedItemId] ?? this.items[0] ?? null
+				}
 			}
 
 			// Update state
@@ -1314,7 +1315,7 @@ export const useGameStore = defineStore('game', {
 
 		selectItem(itemId: string): void {
 
-			this.selectedItem = this.itemMap[itemId]
+			this.selectedItem = this.itemMap[itemId] ?? this.items[0] ?? null
 			
 			this.menuMissionOpen = false
 			this.menuItemOpen = false
