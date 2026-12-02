@@ -67,8 +67,8 @@
 					class="flex items-center gap-2">
 					<img :src="gameStore.itemImgs[prod.machineId]" class="size-3" />
 					<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[prod.machineId]) }}</span>
-					<UBadge v-if="gameStore.availableCounts[prod.machineId] > 0" variant="subtle" color="success" size="xs">{{ formatNumber(gameStore.availableCounts[prod.machineId]) }}</UBadge>
-					<UBadge v-else variant="subtle" color="neutral" size="xs" class="text-muted">{{ formatNumber(gameStore.availableCounts[prod.machineId]) }}</UBadge>
+					<UBadge v-if="gameStore.availableCounts[prod.machineId] >= gameStore.selectedItem.prodSelectedCount" variant="subtle" color="success" size="xs">{{ formatNumber(gameStore.availableCounts[prod.machineId]) }}</UBadge>
+					<UBadge v-else variant="subtle" color="error" size="xs">{{ formatNumber(gameStore.availableCounts[prod.machineId]) }}</UBadge>
 				</UButton>
 
 				<div class="flex items-center gap-2 justify-end">

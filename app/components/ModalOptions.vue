@@ -111,8 +111,8 @@
 						</UButton>
 
 						<template #content>
-							<UCard :ui="{ 'body': 'p-3 sm:p-3' }">
-								<div class="flex flex-col items-center gap-4">
+							<UCard :ui="{ 'body': 'p-2 sm:p-2' }">
+								<div class="flex flex-col items-center gap-2">
 
 									<span class="w-48 text-center text-xs font-semibold text-error">{{ $t('options.wipe_confirm') }}</span>
 

@@ -34,7 +34,7 @@
 			</div>
 
 			<div class="flex justify-center">
-				<UButton color="primary" variant="subtle"
+				<UButton color="primary" variant="subtle" size="sm"
 					@click="gameStore.isVictoryModalOpen = false">
 					{{ $t('victory.close') }}
 				</UButton>

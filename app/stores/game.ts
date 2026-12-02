@@ -716,7 +716,11 @@ export const useGameStore = defineStore('game', {
 				if (!link.isProcessing) {
 
 					let processCount = Math.min(Math.floor(this.itemMap[link.sourceId].count / link.capacity), link.assignedCount)
-					processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
+
+					if (processCount > 0) {
+						processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
+						if (processCount <= 0 && link.count < link.max) processCount = 1
+					}
 
 					if (processCount > 0) {
 
@@ -764,8 +768,11 @@ export const useGameStore = defineStore('game', {
 						}
 					}
 
-					for (const output of prod.outputs) {
-						processCount = Math.min(Math.floor((this.maxCapacities[output.id] - this.itemMap[output.id].count) / output.count), processCount)
+					if (processCount > 0) {
+						for (const output of prod.outputs) {
+							processCount = Math.min(Math.floor((this.maxCapacities[output.id] - this.itemMap[output.id].count) / output.count), processCount)
+							if (processCount <= 0 && this.itemMap[output.id].count < this.maxCapacities[output.id]) processCount = 1
+						}
 					}
 
 					if (processCount > 0) {
@@ -881,21 +888,13 @@ export const useGameStore = defineStore('game', {
 				rates[item.id] = 0
 
 			for (const prod of this.prods) {
-
-				if (prod.inputs) {
-					for (const input of prod.inputs) {
-						rates[input.id] = (rates[input.id] ?? 0) - input.count * prod.assignedCount
-					}
-				}
-				
 				for (const output of prod.outputs) {
-					rates[output.id] = (rates[output.id] ?? 0) + output.count * prod.assignedCount
+					rates[output.id] = (rates[output.id] ?? 0) + (output.count / prod.seconds * prod.assignedCount)
 				}
 			}
 
 			for (const link of this.links) {
-
-				rates[link.sourceId] = (rates[link.sourceId] ?? 0) - link.capacity * link.assignedCount
+				rates[link.sourceId] = (rates[link.sourceId] ?? 0) - (link.capacity / link.seconds * link.assignedCount)
 			}
 
 			this.prodRates = rates
@@ -1153,6 +1152,7 @@ export const useGameStore = defineStore('game', {
 			prod.assignedCount += count
 
 			this.updateAvailableCounts()
+			this.updateProdRates()
 		},
 
 		canUnassignProdMachine(prod: Prod, count: number = 1): number {
@@ -1170,6 +1170,7 @@ export const useGameStore = defineStore('game', {
 			prod.assignedCount -= count
 
 			this.updateAvailableCounts()
+			this.updateProdRates()
 		},
 
 		// Link actions
@@ -1189,6 +1190,7 @@ export const useGameStore = defineStore('game', {
 			link.assignedCount += count
 
 			this.updateAvailableCounts()
+			this.updateProdRates()
 		},
 
 		canUnassignLinkConveyor(link: Link, count: number = 1): number {
@@ -1206,6 +1208,7 @@ export const useGameStore = defineStore('game', {
 			link.assignedCount -= count
 
 			this.updateAvailableCounts()
+			this.updateProdRates()
 		},
 
 		// Manual actions

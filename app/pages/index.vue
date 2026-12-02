@@ -33,25 +33,23 @@
 
 				<h4 class="text-xs uppercase font-semibold text-muted">{{ $t('mission.objectives') }}</h4>
 
-				<div class="ring ring-default rounded-md bg-neutral-900 p-2 grid grid-cols-2 gap-2">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-2 space-y-2">
 
-					<div class="flex flex-col gap-1 justify-end">
+					<div v-if="!gameStore.selectedItem.costs || gameStore.selectedItem.costs.length === 0" class="py-1.5 text-xs italic text-muted">{{ $t('mission.noObjective') }}</div>
 
-						<div v-if="!gameStore.selectedItem.costs || gameStore.selectedItem.costs.length === 0" class="py-1.5 text-xs italic text-muted">{{ $t('mission.noObjective') }}</div>
-
+					<div class="grid grid-cols-2 gap-2">
 						<UButton v-for="cost in gameStore.selectedItem.costs" :key="cost.id"
-							color="neutral" variant="soft" size="sm"
+							color="neutral" variant="soft" size="sm" block
 							@click="gameStore.selectItem(cost.id)"
 							class="flex items-center gap-2">
 							<img :src="gameStore.itemImgs[cost.id]" class="size-3" />
 							<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[cost.id]) }}</span>
 							<span :class="gameStore.itemMap[cost.id].count < cost.count ? 'text-error' : 'text-success'">{{ formatNumber(gameStore.itemMap[cost.id].count) }} / {{ formatNumber(cost.count) }}</span>
 						</UButton>
-
 					</div>
 
-					<div class="flex flex-col gap-1 justify-end">
-						<UButton variant="soft" icon="i-lucide-award" size="sm" block
+					<div class="flex items-center gap-2 justify-end">
+						<UButton variant="soft" icon="i-lucide-award" size="sm"
 							:label="$t('mission.complete')"
 							:color="gameStore.canCompleteMission(gameStore.selectedItem) === 0 ? 'primary' : 'neutral'" 
 							:disabled="gameStore.canCompleteMission(gameStore.selectedItem) !== 0"
@@ -59,6 +57,7 @@
 					</div>
 
 				</div>
+
 			</div>
 			<UButton v-else color="success" variant="subtle" size="sm" block
 				icon="i-lucide-award" :disabled="true"
@@ -119,7 +118,7 @@
 		<div v-else-if="gameStore.selectedItem.type === 'machine' || gameStore.selectedItem.type === 'conveyor' || gameStore.selectedItem.type === 'storer'" class="space-y-6">
 
 			<!-- Machine Title -->
-			<div class="space-y-1">
+			<div class="space-y-2">
 
 				<div class="flex items-center gap-2">
 					<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
