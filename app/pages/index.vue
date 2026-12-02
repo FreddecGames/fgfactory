@@ -37,7 +37,7 @@
 
 					<div class="flex flex-col gap-1 justify-end">
 
-						<div v-if="!gameStore.selectedItem.costs" class="py-1.5 text-xs italic text-muted">{{ $t('mission.noObjective') }}</div>
+						<div v-if="!gameStore.selectedItem.costs || gameStore.selectedItem.costs.length === 0" class="py-1.5 text-xs italic text-muted">{{ $t('mission.noObjective') }}</div>
 
 						<UButton v-for="cost in gameStore.selectedItem.costs" :key="cost.id"
 							color="neutral" variant="soft" size="sm"
@@ -71,10 +71,10 @@
 			<!-- Item Title -->
 			<div class="space-y-2">
 
-				<span class="flex items-center gap-2">
+				<div class="flex items-center gap-2">
 					<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
 					<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
-				</span>
+				</div>
 
 				<div class="grid grid-cols-2 gap-2">
 
@@ -121,10 +121,10 @@
 			<!-- Machine Title -->
 			<div class="space-y-1">
 
-				<span class="flex items-center gap-2">
+				<div class="flex items-center gap-2">
 					<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
 					<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
-				</span>
+				</div>
 
 				<div class="grid grid-cols-2 gap-2">
 
