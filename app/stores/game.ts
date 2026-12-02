@@ -293,7 +293,7 @@ export const useGameStore = defineStore('game', {
 
 			localStorage.removeItem(LOCAL_DATA_NAME)
 
-			window.location.assign('/')
+			window.location.assign('/civFactory/')
 		},
 		
 		resetLocalData() {
@@ -329,7 +329,7 @@ export const useGameStore = defineStore('game', {
 
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/')
+			window.location.assign('/civFactory/')
 
 			return true
 		},
@@ -833,7 +833,7 @@ export const useGameStore = defineStore('game', {
 			const data = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/')
+			window.location.assign('/civFactory/')
 		},
 
 		async switchScenario(newScenarioId: string) {
@@ -850,7 +850,7 @@ export const useGameStore = defineStore('game', {
 			const encryptedString = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, encryptedString)
 
-			window.location.assign('/')
+			window.location.assign('/civFactory/')
 		},
 
 		// State actions
