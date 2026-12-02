@@ -11,10 +11,10 @@ export default defineNuxtConfig({
     css: ['~/assets/css/main.css'],
 
     app: {
-		baseURL: '/civfactory/',		
+		baseURL: '/civFactory/',		
         head: {
             link: [
-                { rel: 'icon', type: 'image/png', href: '/civfactory/favicon.png' }
+                { rel: 'icon', type: 'image/png', href: '/civFactory/favicon.png' }
             ]
         }
     },

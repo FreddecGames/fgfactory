@@ -145,7 +145,7 @@ export const useGameStore = defineStore('game', {
 			const imgs: Record<string, string> = {}
 
 			for (const item of state.items)
-				imgs[item.id] = `/civfactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
+				imgs[item.id] = `/civFactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
 
 			return imgs
 		},
@@ -350,7 +350,7 @@ export const useGameStore = defineStore('game', {
 			if (!AVAILABLE_SCENARIOS.some(s => s.id === this.currentScenarioId))
 				this.currentScenarioId = AVAILABLE_SCENARIOS[0]?.id ?? null
 			
-			const scenarioResponse = await fetch(`/civfactory/scenarios/${this.currentScenarioId}/data.json`)
+			const scenarioResponse = await fetch(`/civFactory/scenarios/${this.currentScenarioId}/data.json`)
 			if (!scenarioResponse.ok)
 				throw new Error(`Failed to load scenario data: ${scenarioResponse.status} ${scenarioResponse.statusText}`)
 
