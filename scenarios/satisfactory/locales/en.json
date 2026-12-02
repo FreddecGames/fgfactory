@@ -6,11 +6,14 @@
         "energy": "Energy",
         "extracted": "Extracted",
         "transformed": "Transformed",
-        "component": "Components",
+        "component_1": "Components Mk.1",
+        "component_2": "Components Mk.2",
+        "component_3": "Components Mk.3",
 
         "generator": "Generators",
         "extractor": "Extractors",
         "transformer": "Smelters",
+        "assembler": "Assemblers",
         "logistic": "Logistics"
 	},
 
@@ -19,21 +22,26 @@
 		"onboarding_0": "Crash-landed on an alien world with nothing but a massive student debt to the ruthless megacorporation \"Big Company\", your mission is to pave over this paradise. You will mine ores and automate production lines so complex they make your brain hurt. To meet absurdly escalating corporate quotas, you must finalize the project and ship off millions of useless widgets to achieve your ultimate dream: winning the coveted \"Employee of the Month\" plaque.",
 		"onboarding_1": "Let's start at the beginning. The only thing you can do right now is manually craft the required items. Let's do it! Tip: use the x10 button to make it faster!",
 		"onboarding_2": "Perfect! Some items cannot be manually crafted. The first automation machine has been unlocked, so now you can automate biomass gathering. Let's get back to work!",
-		"onboarding_3": "Good job! A little more complex than extraction, you can now automate smelting. But smelting needs energy, so first produce energy then automate smelting ;)"
+		"onboarding_3": "Good job! A little more complex than biomass automation, you can now produce energy. Most of the machines need energy to operate so let's produce some ;) Tip: don't gorget to distribute your biomass to the generator!",
+		"onboarding_4": "Excellent! You've mastered the basics and can now tackle more advanced production challenges. Let's automate smelting! Tip: put in place the energy distribution system!",
+		"onboarding_5": "Congratulations! You re on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!"
 	},
 
 	"items": {
 
 		"onboarding_0": "Start Here",
-		"onboarding_1": "Crafting",
-		"onboarding_2": "Automation",
-		"onboarding_3": "Energy",
+		"onboarding_1": "Manual Crafting",
+		"onboarding_2": "Extraction Automation",
+		"onboarding_3": "Energy Production",
+		"onboarding_4": "Smelting Automation",
+		"onboarding_5": "Full Automation",
 
 		"energy": "Energy",
 
 		"iron": "Iron",
 		"copper": "Copper",
 		"biomass": "Biomass",
+		"limestone": "Limestone",
 
 		"iron_ingot": "Iron Ingot",
 		"copper_ingot": "Copper Ingot",
@@ -41,6 +49,12 @@
 		"iron_rod": "Iron Rod",
 		"iron_plate": "Iron Plate",
 		"wire": "Wire",
+		"cable": "Cable",
+		"concrete": "Concrete",
+
+		"screws": "Screws",
+
+		"reinforced_plate": "Reinforced Plate",
 
 		"generator_biomass": "Biomass Generator",
 
@@ -48,6 +62,8 @@
 		"miner_1": "Miner Mk.1",
 
 		"smelter": "Smelter",
+
+		"builder": "Builder",
 
 		"conveyor_solid": "Conveyor",
 		"conveyor_energy": "Power Line"
