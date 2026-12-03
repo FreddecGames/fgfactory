@@ -27,54 +27,54 @@
 
 		{ "id":"biomass", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_0":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"iron", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_2":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"copper", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_2":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"limestone", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_4":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 
 		{ "id":"iron_ingot", "type":"item", "group":"transformed", "stack":100,
 		  "reqs":{ "onboarding_2":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"copper_ingot", "type":"item", "group":"transformed", "stack":100,
 		  "reqs":{ "onboarding_2":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		
 		{ "id":"iron_rod", "type":"item", "group":"component_1", "stack":100,
 		  "reqs":{ "onboarding_3":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"iron_plate", "type":"item", "group":"component_1", "stack":100,
 		  "reqs":{ "onboarding_4":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"wire", "type":"item", "group":"component_1", "stack":100,
 		  "reqs":{ "onboarding_4":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"cable", "type":"item", "group":"component_1", "stack":100,
 		  "reqs":{ "onboarding_4":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 		{ "id":"concrete", "type":"item", "group":"component_1", "stack":100,
 		  "reqs":{ "onboarding_4":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 
 		{ "id":"screws", "type":"item", "group":"component_2", "stack":100,
 		  "reqs":{ "onboarding_3":1 },
-		  "conveyors":[ "conveyor_solid" ]
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 
 		{ "id":"generator_biomass", "type":"machine", "group":"generator", "initialCount":1,
@@ -104,6 +104,11 @@
 		{ "id":"conveyor_energy", "type":"conveyor", "group":"logistic", "initialCount":7,
 		  "reqs":{ "onboarding_2":1 },
 		  "capacity":1, "seconds":1
+        },
+
+		{ "id":"storer_solid", "type":"storer", "group":"logistic", "initialCount":2,
+		  "reqs":{ "onboarding_4":1 },
+		  "slots":1
         }
 	],
 
@@ -188,6 +193,11 @@
 		},
 		{ "id":"conveyor_energy", "seconds":5, "outputs":{ "conveyor_energy":1 },
 		  "inputs":{ "iron_rod":1, "wire":3, "cable":1, "concrete":1 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"storer_solid", "seconds":5, "outputs":{ "storer_solid":1 },
+		  "inputs":{ "iron_rod":10, "iron_plate":10 },
 		  "machines":[ "manual" ]
 		}
 	]
