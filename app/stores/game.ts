@@ -2,7 +2,7 @@
 
 import { defineStore } from 'pinia'
 
-const LOCAL_DATA_NAME = 'civfactory_save'
+const LOCAL_DATA_NAME = 'fgfactory_save'
 
 const AVAILABLE_SCENARIOS = [
 
@@ -145,7 +145,7 @@ export const useGameStore = defineStore('game', {
 			const imgs: Record<string, string> = {}
 
 			for (const item of state.items)
-				imgs[item.id] = `/civFactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
+				imgs[item.id] = `/fgfactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
 
 			return imgs
 		},
@@ -293,7 +293,7 @@ export const useGameStore = defineStore('game', {
 
 			localStorage.removeItem(LOCAL_DATA_NAME)
 
-			window.location.assign('/civFactory/')
+			window.location.assign('/fgfactory/')
 		},
 		
 		resetLocalData() {
@@ -329,7 +329,7 @@ export const useGameStore = defineStore('game', {
 
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/civFactory/')
+			window.location.assign('/fgfactory/')
 
 			return true
 		},
@@ -350,7 +350,7 @@ export const useGameStore = defineStore('game', {
 			if (!AVAILABLE_SCENARIOS.some(s => s.id === this.currentScenarioId))
 				this.currentScenarioId = AVAILABLE_SCENARIOS[0]?.id ?? null
 			
-			const scenarioResponse = await fetch(`/civFactory/scenarios/${this.currentScenarioId}/data.json`)
+			const scenarioResponse = await fetch(`/fgfactory/scenarios/${this.currentScenarioId}/data.json`)
 			if (!scenarioResponse.ok)
 				throw new Error(`Failed to load scenario data: ${scenarioResponse.status} ${scenarioResponse.statusText}`)
 
@@ -685,6 +685,9 @@ export const useGameStore = defineStore('game', {
 
 			if (!this.hasWon) this.totalPlayTime += deltaSeconds
 
+			const itemCounts: Record<string, number> = {}
+			this.items.forEach(item => { itemCounts[item.id] = item.count })
+
 			// Manuals
 
 			this.manuals.filter(candidate => candidate.isProcessing).forEach(manual => {
@@ -693,10 +696,9 @@ export const useGameStore = defineStore('game', {
 				if (manual.remainingSeconds <= 0) {
 
 					for (const output of manual.outputs) {
-						const outputItem = this.itemMap[output.id]
-						outputItem.count = Math.min(
-							outputItem.count + output.count * manual.processCount,
-							this.maxCapacities[outputItem.id] ?? outputItem.stack,
+						itemCounts[output.id] = Math.min(
+							itemCounts[output.id] + output.count * manual.processCount,
+							this.maxCapacities[output.id] ?? this.itemMap[output.id].stack,
 						)
 					}
 
@@ -715,7 +717,7 @@ export const useGameStore = defineStore('game', {
 
 				if (!link.isProcessing) {
 
-					let processCount = Math.min(Math.floor(this.itemMap[link.sourceId].count / link.capacity), link.assignedCount)
+					let processCount = Math.min(Math.floor(itemCounts[link.sourceId] / link.capacity), link.assignedCount)
 
 					if (processCount > 0) {
 						processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
@@ -724,7 +726,7 @@ export const useGameStore = defineStore('game', {
 
 					if (processCount > 0) {
 
-						this.itemMap[link.sourceId].count -= link.capacity * processCount
+						itemCounts[link.sourceId] -= link.capacity * processCount
 
 						link.isProcessing = true
 						link.processCount = processCount
@@ -803,8 +805,8 @@ export const useGameStore = defineStore('game', {
 
 						for (const output of prod.outputs) {
 							
-							this.itemMap[output.id].count += output.count * prod.processCount
-							if (this.itemMap[output.id].count > this.maxCapacities[output.id]) this.itemMap[output.id].count = this.maxCapacities[output.id]
+							itemCounts[output.id] += output.count * prod.processCount
+							if (itemCounts[output.id] > this.maxCapacities[output.id]) itemCounts[output.id] = this.maxCapacities[output.id]
 						}
 
 						prod.isProcessing = false
@@ -812,6 +814,11 @@ export const useGameStore = defineStore('game', {
 						prod.remainingSeconds = 0
 					}
 				}
+			})
+
+			this.items.forEach(item => {
+				if (item.count !== itemCounts[item.id])
+					item.count = itemCounts[item.id]
 			})
 
 			// Victory
@@ -833,7 +840,7 @@ export const useGameStore = defineStore('game', {
 			const data = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/civFactory/')
+			window.location.assign('/fgfactory/')
 		},
 
 		async switchScenario(newScenarioId: string) {
@@ -850,7 +857,7 @@ export const useGameStore = defineStore('game', {
 			const encryptedString = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, encryptedString)
 
-			window.location.assign('/civFactory/')
+			window.location.assign('/fgfactory/')
 		},
 
 		// State actions

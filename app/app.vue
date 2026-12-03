@@ -5,7 +5,7 @@
 		title: $t('gameName'),
 
 		bodyAttrs: {
-            class: "min-h-screen overflow-y-scroll bg-[url('/civFactory/background.jpg')] bg-cover bg-center bg-no-repeat bg-fixed",
+            class: "min-h-screen overflow-y-scroll bg-[url('/fgfactory/background.jpg')] bg-cover bg-center bg-no-repeat bg-fixed",
         },
     })
 
