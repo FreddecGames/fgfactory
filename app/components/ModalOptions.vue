@@ -77,7 +77,7 @@
 
 					<UButton v-for="locale in locales" :key="locale.code"
 						variant="subtle" :color="localeProperties.code === locale.code ? 'primary' : 'neutral'" size="sm" class="justify-center"
-						:avatar="{ src:`/flags/${locale.code}.png` }"
+						:avatar="{ src:`/fgfactory/flags/${locale.code}.png` }"
 						:label="$t('lang_' + locale.code)"
 						@click="setLocale(locale.code)" />
 
