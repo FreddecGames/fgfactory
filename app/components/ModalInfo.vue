@@ -65,7 +65,7 @@
 
 				<div class="flex items-center gap-2 justify-center">
 				
-					<UButton to="https://discord.gg/Jcz7W8KdUJ" target="_blank" variant="subtle" color="neutral" size="sm"
+					<UButton to="https://discord.gg/cpNgNDfVPM" target="_blank" variant="subtle" color="neutral" size="sm"
 						label="Discord"
 						:avatar="{ src: '/fgfactory/discord.png' }" />
 
