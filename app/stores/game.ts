@@ -89,6 +89,7 @@ export const useGameStore = defineStore('game', {
 
 	state: () => ({
 
+		isInfoModalOpen: false,
 		isOptionsModalOpen: false,
 		isVictoryModalOpen: false,
 		isScenariosModalOpen: false,

@@ -38,7 +38,7 @@ export default defineAppConfig({
 		},
 		alert: {
 			slots: {
-				root: 'relative overflow-hidden w-full rounded-lg px-2.5 flex gap-2.5',
+				root: 'relative overflow-hidden w-full rounded-lg p-2.5 flex gap-2.5',
 				icon: 'shrink-0 size-4',
 				description: 'font-medium text-xs opacity-90',
 			},

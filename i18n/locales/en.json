@@ -1,5 +1,5 @@
 {
-	"gameName": "Civ Factory",
+	"gameName": "FG Factory",
 
 	"loading":{
 		"text": "Loading...",
@@ -8,6 +8,13 @@
 	},
 
 	"lang_en": "English",
+
+	"info":{
+		"title": "Info",
+		"warning": "Test version! - This game is still in development, some features may not work as expected and data may be lost. Play at your own risk.",
+		"description": "I didn't like the intrusiveness of ads in free games, so I decided to make a game without ads. If you like the game and want to support me, you can do it by donating.",
+		"discord": "Join our Discord server for updates and community discussions."
+	},
 
 	"options":{
 		"title": "Options",

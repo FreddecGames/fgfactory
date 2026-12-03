@@ -67,6 +67,7 @@
 
         if (hasLoadedGame && newHasWon) {
 
+			gameStore.isInfoModalOpen = false
 			gameStore.isOptionsModalOpen = false
 			gameStore.isScenariosModalOpen = false
 
@@ -347,6 +348,11 @@
 
 						<div class="flex items-center gap-3">
 
+							<UTooltip :text="$t('info.title')">
+								<UButton color="error" variant="ghost" icon="i-lucide-info" square size="md"
+									@click="gameStore.isInfoModalOpen = true" />
+							</UTooltip>
+
 							<UTooltip :text="$t('options.title')">
 								<UButton color="primary" variant="ghost" icon="i-lucide-settings" square size="md"
 									@click="gameStore.isOptionsModalOpen = true" />
@@ -523,6 +529,9 @@
 		</main>
 
 	</div>
+
+	<!-- Info Modal -->
+	<ModalInfo v-model:open="gameStore.isInfoModalOpen" />
 
 	<!-- Options Modal -->
 	<ModalOptions v-model:open="gameStore.isOptionsModalOpen" />
