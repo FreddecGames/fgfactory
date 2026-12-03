@@ -372,7 +372,7 @@
 								:class="gameStore.selectedItem?.type === 'mission' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-100 p-2 space-y-4">
+								<div class="w-2xs p-2 space-y-4">
 
 									<div v-for="(items, group) in groupedMissions" :key="group" class="space-y-2">
 
@@ -423,7 +423,7 @@
 								:class="gameStore.selectedItem?.type === 'item' || gameStore.selectedItem?.type === 'energy' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-100 p-2 space-y-4">
+								<div class="w-2xs p-2 space-y-4">
 
 									<div v-if="Object.keys(groupedItems).length === 0" class="text-xs text-center italic text-muted">{{ $t('item.noItem') }}</div>
 
@@ -468,7 +468,7 @@
 								:class="gameStore.selectedItem?.type === 'machine' || gameStore.selectedItem?.type === 'conveyor' || gameStore.selectedItem?.type === 'storer' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-100 p-2 space-y-4">
+								<div class="w-2xs p-2 space-y-4">
 
 									<div v-if="Object.keys(groupedMachines).length === 0" class="text-xs text-center italic text-muted">{{ $t('machine.noMachine') }}</div>
 
