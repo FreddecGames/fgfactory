@@ -917,7 +917,7 @@ export const useGameStore = defineStore('game', {
 
 			for (const storage of this.storages) {
 				if (storage.assignedCount < 1) continue
-				maxs[storage.itemId] = (maxs[storage.itemId] ?? 0) + storage.max * storage.assignedCount
+				maxs[storage.itemId] = (maxs[storage.itemId] ?? 0) + storage.slots * storage.assignedCount * this.itemMap[storage.itemId].stack
 			}
 
 			this.maxCapacities = maxs
@@ -1306,7 +1306,7 @@ export const useGameStore = defineStore('game', {
 			if (!Number.isFinite(count) || count < 1) return -1
 			if (storage.assignedCount < count) return -1
 
-			const remainingCapacity = (this.maxCapacities[storage.itemId] ?? storage.slots) - storage.max * count
+			const remainingCapacity = this.maxCapacities[storage.itemId] - (storage.slots * this.itemMap[storage.itemId].stack * count)
 			if (remainingCapacity < (this.itemMap[storage.itemId]?.count ?? 0)) return -2
 
 			return 0

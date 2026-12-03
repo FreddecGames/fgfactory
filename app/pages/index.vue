@@ -69,8 +69,8 @@
 		<div class="space-y-2">
 
 			<div class="flex items-center gap-2">
-				<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-5 object-contain" />
-				<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
+				<img :src="gameStore.itemImgs[gameStore.selectedItem.id]" :alt="$t(gameStore.itemNames[gameStore.selectedItem.id])" class="size-4 object-contain" />
+				<h3 class="text-md font-medium text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
 			</div>
 
 			<div class="grid grid-cols-2 gap-2">
@@ -107,6 +107,9 @@
 
 		<!-- Item Links -->
 		<ItemLinks :itemId="gameStore.selectedItem.id" />
+
+		<!-- Item Storages -->
+		<ItemStorages :itemId="gameStore.selectedItem.id" />
 
 		<!-- Item Manuals -->
 		<ItemManuals :itemId="gameStore.selectedItem.id" />
@@ -150,6 +153,12 @@
 			</div>
 
 		</div>
+
+		<!-- Machine Prods -->
+		<ItemProds :itemId="gameStore.selectedItem.id" />
+
+		<!-- Machine Storages -->
+		<ItemStorages :itemId="gameStore.selectedItem.id" />
 
 		<!-- Machine Manuals -->
 		<ItemManuals :itemId="gameStore.selectedItem.id" />

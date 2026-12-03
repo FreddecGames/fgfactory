@@ -79,6 +79,8 @@
 		"links": "Distribution",
 		"linkInput": "Source",
 		"linkOutput": "Destination",
+		"storages": "Storages",
+		"storageCapacity": "Increase storage capacity",
 		"manuals": "Manual crafting",
 		"manualInputs": "Inputs",
 		"manualOutputs": "Outputs",

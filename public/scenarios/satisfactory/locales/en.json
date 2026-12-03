@@ -61,6 +61,8 @@
 		"builder": "Builder",
 
 		"conveyor_solid": "Conveyor",
-		"conveyor_energy": "Power Line"
+		"conveyor_energy": "Power Line",
+
+		"storer_solid": "Container"
 	}
 }

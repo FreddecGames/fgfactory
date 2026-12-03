@@ -337,7 +337,7 @@
 
 			<!-- Page Header -->
 			<div class="fixed top-0 z-50 w-full">
-				<UContainer class="px-3 sm:px-3 lg:px-3 py-2 backdrop-blur max-w-sm mx-auto bg-neutral-900/70 space-y-1.5">
+				<UContainer class="px-3 sm:px-3 lg:px-3 py-2 backdrop-blur max-w-sm mx-auto bg-neutral-900/70 space-y-3">
 
 					<header class="flex justify-between gap-3">
 
@@ -349,17 +349,17 @@
 						<div class="flex items-center gap-3">
 
 							<UTooltip :text="$t('info.title')">
-								<UButton color="error" variant="ghost" icon="i-lucide-info" square size="md"
+								<UButton color="error" variant="ghost" icon="i-lucide-info" square size="sm"
 									@click="gameStore.isInfoModalOpen = true" />
 							</UTooltip>
 
 							<UTooltip :text="$t('options.title')">
-								<UButton color="primary" variant="ghost" icon="i-lucide-settings" square size="md"
+								<UButton color="primary" variant="ghost" icon="i-lucide-settings" square size="sm"
 									@click="gameStore.isOptionsModalOpen = true" />
 							</UTooltip>
 
 							<UTooltip :text="$t('scenarios.title')">
-								<UButton color="primary" variant="ghost" icon="i-lucide-settings-2" square size="md"
+								<UButton color="primary" variant="ghost" icon="i-lucide-settings-2" square size="sm"
 									@click="gameStore.isScenariosModalOpen = true" />
 							</UTooltip>
 
