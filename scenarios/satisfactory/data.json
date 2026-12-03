@@ -1,55 +1,49 @@
 {
-	"winConditions":{ "onboarding_5":1 },
-
 	"items":[
 
 		{ "id":"onboarding_0", "type":"mission", "group":"onboarding", "stack":1
         },
 		{ "id":"onboarding_1", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_0":1 },
-		  "costs":{ "iron_rod":10 }
+		  "costs":{ "biomass":10 }
         },
 		{ "id":"onboarding_2", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_1":1 },
-		  "costs":{ "biomass":10 }
+		  "costs":{ "energy":1000 }
         },
 		{ "id":"onboarding_3", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_2":1 },
-		  "costs":{ "energy":1000 }
+		  "costs":{ "iron_ingot":50, "copper_ingot":50 }
         },
 		{ "id":"onboarding_4", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_3":1 },
-		  "costs":{ "iron_ingot":50, "copper_ingot":50 }
-        },
-		{ "id":"onboarding_5", "type":"mission", "group":"onboarding", "stack":1,
-		  "reqs":{ "onboarding_4":1 },
 		  "costs":{ "screws":50 }
         },
 
 		{ "id":"energy", "type":"energy", "group":"energy", "stack":10000,
-		  "reqs":{ "onboarding_2":1 },
+		  "reqs":{ "onboarding_1":1 },
 		  "conveyors":[ "conveyor_energy" ]
         },
 
-		{ "id":"iron", "type":"item", "group":"extracted", "stack":100,
+		{ "id":"biomass", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_0":1 },
+		  "conveyors":[ "conveyor_solid" ]
+        },
+		{ "id":"iron", "type":"item", "group":"extracted", "stack":100,
+		  "reqs":{ "onboarding_2":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"copper", "type":"item", "group":"extracted", "stack":100,
 		  "reqs":{ "onboarding_2":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
-		{ "id":"biomass", "type":"item", "group":"extracted", "stack":100,
-		  "reqs":{ "onboarding_1":1 },
-		  "conveyors":[ "conveyor_solid" ]
-        },
 		{ "id":"limestone", "type":"item", "group":"extracted", "stack":100,
-		  "reqs":{ "onboarding_3":1 },
+		  "reqs":{ "onboarding_4":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 
 		{ "id":"iron_ingot", "type":"item", "group":"transformed", "stack":100,
-		  "reqs":{ "onboarding_0":1 },
+		  "reqs":{ "onboarding_2":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"copper_ingot", "type":"item", "group":"transformed", "stack":100,
@@ -58,57 +52,57 @@
         },
 		
 		{ "id":"iron_rod", "type":"item", "group":"component_1", "stack":100,
-		  "reqs":{ "onboarding_0":1 },
+		  "reqs":{ "onboarding_3":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"iron_plate", "type":"item", "group":"component_1", "stack":100,
-		  "reqs":{ "onboarding_1":1 },
+		  "reqs":{ "onboarding_4":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"wire", "type":"item", "group":"component_1", "stack":100,
-		  "reqs":{ "onboarding_2":1 },
+		  "reqs":{ "onboarding_4":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"cable", "type":"item", "group":"component_1", "stack":100,
-		  "reqs":{ "onboarding_3":1 },
+		  "reqs":{ "onboarding_4":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 		{ "id":"concrete", "type":"item", "group":"component_1", "stack":100,
-		  "reqs":{ "onboarding_3":1 },
+		  "reqs":{ "onboarding_4":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 
 		{ "id":"screws", "type":"item", "group":"component_2", "stack":100,
-		  "reqs":{ "onboarding_4":1 },
+		  "reqs":{ "onboarding_3":1 },
 		  "conveyors":[ "conveyor_solid" ]
         },
 
 		{ "id":"generator_biomass", "type":"machine", "group":"generator", "initialCount":1,
-		  "reqs":{ "onboarding_2":1 },
+		  "reqs":{ "onboarding_1":1 },
 		  "coeff":1
         },
 
 		{ "id":"miner_0", "type":"machine", "group":"extractor", "initialCount":4,
-		  "reqs":{ "onboarding_1":1 },
-		  "coeff":0.5
+		  "reqs":{ "onboarding_0":1 },
+		  "coeff":1
         },
 
 		{ "id":"smelter", "type":"machine", "group":"transformer", "initialCount":2,
-		  "reqs":{ "onboarding_3":1 },
+		  "reqs":{ "onboarding_2":1 },
 		  "coeff":1, "energy":{ "energy":5 }
         },
 
 		{ "id":"builder", "type":"machine", "group":"assembler", "initialCount":5,
-		  "reqs":{ "onboarding_4":1 },
+		  "reqs":{ "onboarding_3":1 },
 		  "coeff":1, "energy":{ "energy":5 }
         },
 
 		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic", "initialCount":8,
-		  "reqs":{ "onboarding_2":1 },
+		  "reqs":{ "onboarding_1":1 },
 		  "capacity":1, "seconds":1
         },
 		{ "id":"conveyor_energy", "type":"conveyor", "group":"logistic", "initialCount":7,
-		  "reqs":{ "onboarding_3":1 },
+		  "reqs":{ "onboarding_2":1 },
 		  "capacity":1, "seconds":1
         }
 	],
@@ -120,13 +114,13 @@
 		  "machines":[ "generator_biomass" ]
 		},
 
+		{ "id":"biomass", "seconds":1, "outputs":{ "biomass":1 },
+		  "machines":[ "miner_0" ]
+		},
 		{ "id":"iron", "seconds":1, "outputs":{ "iron":1 },
-		  "machines":[ "manual", "miner_0" ]
+		  "machines":[ "miner_0" ]
 		},
 		{ "id":"copper", "seconds":1, "outputs":{ "copper":1 },
-		  "machines":[ "manual", "miner_0" ]
-		},
-		{ "id":"biomass", "seconds":1, "outputs":{ "biomass":1 },
 		  "machines":[ "miner_0" ]
 		},
 		{ "id":"limestone", "seconds":1, "outputs":{ "limestone":1 },
@@ -135,32 +129,32 @@
 
 		{ "id":"iron_ingot", "seconds":2, "outputs":{ "iron_ingot":1 },
 		  "inputs":{ "iron":1 },
-		  "machines":[ "manual", "smelter" ]
+		  "machines":[ "smelter" ]
 		},
 		{ "id":"copper_ingot", "seconds":2, "outputs":{ "copper_ingot":1 },
 		  "inputs":{ "copper":1 },
-		  "machines":[ "manual", "smelter" ]
+		  "machines":[ "smelter" ]
 		},
 
 		{ "id":"iron_rod", "seconds":4, "outputs":{ "iron_rod":1 },
 		  "inputs":{ "iron_ingot":1 },
-		  "machines":[ "manual", "builder" ]
+		  "machines":[ "builder" ]
 		},
 		{ "id":"iron_plate", "seconds":3, "outputs":{ "iron_plate":2 },
 		  "inputs":{ "iron_ingot":3 },
-		  "machines":[ "manual", "builder" ]
+		  "machines":[ "builder" ]
 		},
 		{ "id":"wire", "seconds":2, "outputs":{ "wire":2 },
 		  "inputs":{ "copper_ingot":1 },
-		  "machines":[ "manual", "builder" ]
+		  "machines":[ "builder" ]
 		},
 		{ "id":"cable", "seconds":2, "outputs":{ "cable":1 },
 		  "inputs":{ "wire":2 },
-		  "machines":[ "manual", "builder" ]
+		  "machines":[ "builder" ]
 		},
 		{ "id":"concrete", "seconds":4, "outputs":{ "concrete":1 },
 		  "inputs":{ "limestone":3 },
-		  "machines":[ "manual", "builder" ]
+		  "machines":[ "builder" ]
 		},
 
 		{ "id":"screws", "seconds":6, "outputs":{ "screws":4 },
@@ -180,6 +174,11 @@
 
 		{ "id":"smelter", "seconds":5, "outputs":{ "smelter":1 },
 		  "inputs":{ "iron_rod":5, "wire":8 },
+		  "machines":[ "manual" ]
+		},
+
+		{ "id":"builder", "seconds":5, "outputs":{ "builder":1 },
+		  "inputs":{ "iron_plate":2, "cable":8 },
 		  "machines":[ "manual" ]
 		},
 
