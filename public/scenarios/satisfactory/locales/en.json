@@ -9,6 +9,8 @@
         "transformed": "Transformed",
         "component_1": "Components Mk.1",
         "component_2": "Components Mk.2",
+        "component_3": "Components Mk.3",
+        "component_4": "Components Mk.4",
 
         "generator": "Generators",
         "extractor": "Extractors",
@@ -56,6 +58,11 @@
 
 		"screws": "Screws",
 
+		"rotor": "Rotor",
+		"reinforced_plate": "Reinforced Plate",
+		
+		"smart_plate": "Smart Plate",
+
 		"generator_biomass": "Biomass Generator",
 
 		"miner_0": "Pickaxe",
@@ -64,6 +71,7 @@
 		"smelter": "Smelter",
 
 		"builder": "Builder",
+		"assembler": "Assembler",
 
 		"conveyor_solid": "Conveyor",
 		"conveyor_energy": "Power Line",
