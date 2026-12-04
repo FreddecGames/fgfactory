@@ -24,6 +24,10 @@
 		  "reqs":{ "onboarding_4":1 },
 		  "costs":{ "iron_rod":400, "iron_plate":250, "wire":1500, "concrete":500 }
         },
+		{ "id":"phase_1", "type":"mission", "group":"project", "stack":1,
+		  "reqs":{ "phase_0":1 },
+		  "costs":{ "smart_plate":50 }
+        },
 
 		{ "id":"energy_biomass", "type":"energy", "group":"energy", "stack":10000,
 		  "reqs":{ "onboarding_1":1 },
@@ -91,7 +95,7 @@
 		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 
-		{ "id":"smart_plate", "type":"item", "group":"component_4", "stack":100,
+		{ "id":"smart_plate", "type":"item", "group":"component_4", "stack":50,
 		  "reqs":{ "phase_0":1 },
 		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
@@ -114,6 +118,10 @@
 		{ "id":"builder", "type":"machine", "group":"assembler", "initialCount":5,
 		  "reqs":{ "onboarding_3":1 },
 		  "coeff":1, "energy":{ "energy_biomass":5 }
+        },
+		{ "id":"assembler", "type":"machine", "group":"assembler", "initialCount":2,
+		  "reqs":{ "phase_0":1 },
+		  "coeff":1, "energy":{ "energy_biomass":15 }
         },
 
 		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic", "stack":100, "initialCount":8,
@@ -186,6 +194,20 @@
 		  "machines":[ "builder" ]
 		},
 
+		{ "id":"rotor", "seconds":15, "outputs":{ "rotor":1 },
+		  "inputs":{ "iron_rod":5, "screws":25 },
+		  "machines":[ "assembler" ]
+		},
+		{ "id":"reinforced_plate", "seconds":12, "outputs":{ "reinforced_plate":1 },
+		  "inputs":{ "iron_plate":6, "screws":12 },
+		  "machines":[ "assembler" ]
+		},
+
+		{ "id":"smart_plate", "seconds":30, "outputs":{ "smart_plate":1 },
+		  "inputs":{ "rotor":1, "reinforced_plate":1 },
+		  "machines":[ "assembler" ]
+		},
+
 		{ "id":"generator_biomass", "seconds":5, "outputs":{ "generator_biomass":1 },
 		  "inputs":{ "iron_rod":15, "iron_plate":15, "wire":25 },
 		  "machines":[ "manual" ]
@@ -203,6 +225,10 @@
 
 		{ "id":"builder", "seconds":5, "outputs":{ "builder":1 },
 		  "inputs":{ "iron_plate":2, "cable":8 },
+		  "machines":[ "manual" ]
+		},
+		{ "id":"assembler", "seconds":5, "outputs":{ "assembler":1 },
+		  "inputs":{ "cable":10, "rotor":4, "reinforced_plate":8 },
 		  "machines":[ "manual" ]
 		},
 

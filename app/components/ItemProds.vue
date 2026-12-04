@@ -143,7 +143,7 @@
 						<span v-else-if="prod.processCount >= prod.assignedCount" class="text-success italic">Running &middot; At 100%</span>
 					</div>
 
-					<span v-if="prod.isProcessing" class="text-end text-xs text-primary">{{ formatTime(prod.remainingSeconds) }}</span>
+					<span v-if="prod.processCount > 0" class="text-end text-xs text-primary">{{ formatTime(prod.remainingSeconds) }}</span>
 					<span v-else class="text-end text-xs text-muted">{{ formatTime(prod.seconds) }}</span>
 
 				</div>

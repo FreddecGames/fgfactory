@@ -126,7 +126,7 @@
 						<span v-else-if="link.processCount >= link.assignedCount" class="text-success italic">Running &middot; At 100%</span>
 					</div>
 
-					<span v-if="link.isProcessing" class="text-end text-xs text-primary">{{ formatTime(link.remainingSeconds) }}</span>
+					<span v-if="link.processCount > 0" class="text-end text-xs text-primary">{{ formatTime(link.remainingSeconds) }}</span>
 					<span v-else class="text-end text-xs text-muted">{{ formatTime(link.seconds) }}</span>
 
 				</div>
