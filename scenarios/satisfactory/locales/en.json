@@ -2,6 +2,7 @@
 	"groups": {
 
         "onboarding": "Installation",
+		"production": "Production",
 		"project": "Final Project",
 
         "energy": "Energy",
@@ -27,6 +28,8 @@
 		"onboarding_3": "Excellent! You've mastered the basics and can now tackle more advanced production challenges. Let's automate smelting! Tip: put in place the energy distribution system!",
 		"onboarding_4": "Congratulations! You re on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!",
 
+		"assembly": "",
+
 		"phase_0": "The final project is to build a massive production line that produces tons of widgets. This will require all of your skills and knowledge, so get ready to put everything you've learned to the test! Complete phase #0!",
 		"phase_1": "A high-precision composite alloy engineered for advanced structural reinforcement. Designed to withstand extreme mechanical stress and environmental conditions, this specialized component serves as a foundational building block for large-scale orbital engineering. This name is \"Smart Plate\"!"
 	},
@@ -38,6 +41,8 @@
 		"onboarding_2": "Energy",
 		"onboarding_3": "Smelting",
 		"onboarding_4": "Automation",
+
+		"assembly": "Part Assembly",
 
 		"phase_0": "Phase #0",
 		"phase_1": "Phase #1",
