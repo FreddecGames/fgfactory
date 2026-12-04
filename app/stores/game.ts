@@ -559,7 +559,7 @@ export const useGameStore = defineStore('game', {
 					decryptedLocalData.items.forEach((savedItem: any) => {
 						const item = this.items.find(i => i.id === savedItem.id)
 						if (item) {
-							item.count = savedItem.count ?? 0
+							item.count = savedItem.count >= item.count ? savedItem.count : item.count
 							item.prodSelectedCount = savedItem.prodSelectedCount ?? 1
 							item.linkSelectedCount = savedItem.linkSelectedCount ?? 1
 							item.manualSelectedCount = savedItem.manualSelectedCount ?? 1
