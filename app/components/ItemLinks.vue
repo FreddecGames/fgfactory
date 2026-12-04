@@ -103,8 +103,8 @@
 						:disabled="gameStore.canUnassignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount) !== 0"
 						@click="gameStore.unassignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount)" />
 
-					<span v-if="link.assignedCount > 0" class="min-w-10 text-center text-xs">{{ formatNumber(link.assignedCount) }}</span>
-					<span v-else class="min-w-10 text-center text-xs text-muted">{{ formatNumber(link.assignedCount) }}</span>
+					<span v-if="link.assignedCount > 0" class="min-w-5 text-center text-xs">{{ formatNumber(link.assignedCount) }}</span>
+					<span v-else class="min-w-5 text-center text-xs text-muted">{{ formatNumber(link.assignedCount) }}</span>
 
 					<UButton :color="gameStore.canAssignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
 						:disabled="gameStore.canAssignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount) !== 0"

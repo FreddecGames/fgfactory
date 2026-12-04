@@ -120,8 +120,8 @@
 						:disabled="gameStore.canUnassignProdMachine(prod, gameStore.selectedItem.prodSelectedCount) !== 0"
 						@click="gameStore.unassignProdMachine(prod, gameStore.selectedItem.prodSelectedCount)" />
 
-					<span v-if="prod.assignedCount > 0" class="min-w-10 text-center text-xs">{{ formatNumber(prod.assignedCount) }}</span>
-					<span v-else class="min-w-10 text-center text-xs text-muted">{{ formatNumber(prod.assignedCount) }}</span>
+					<span v-if="prod.assignedCount > 0" class="min-w-5 text-center text-xs">{{ formatNumber(prod.assignedCount) }}</span>
+					<span v-else class="min-w-5 text-center text-xs text-muted">{{ formatNumber(prod.assignedCount) }}</span>
 
 					<UButton :color="gameStore.canAssignProdMachine(prod, gameStore.selectedItem.prodSelectedCount) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
 						:disabled="gameStore.canAssignProdMachine(prod, gameStore.selectedItem.prodSelectedCount) !== 0"

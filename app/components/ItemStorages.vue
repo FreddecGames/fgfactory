@@ -67,8 +67,8 @@
 						:disabled="gameStore.canUnassignStorageStorer(storage, gameStore.selectedItem.storageSelectedCount) !== 0"
 						@click="gameStore.unassignStorageStorer(storage, gameStore.selectedItem.storageSelectedCount)" />
 
-					<span v-if="storage.assignedCount > 0" class="min-w-10 text-center text-xs">{{ formatNumber(storage.assignedCount) }}</span>
-					<span v-else class="min-w-10 text-center text-xs text-muted">{{ formatNumber(storage.assignedCount) }}</span>
+					<span v-if="storage.assignedCount > 0" class="min-w-5 text-center text-xs">{{ formatNumber(storage.assignedCount) }}</span>
+					<span v-else class="min-w-5 text-center text-xs text-muted">{{ formatNumber(storage.assignedCount) }}</span>
 
 					<UButton :color="gameStore.canAssignStorageStorer(storage, gameStore.selectedItem.storageSelectedCount) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
 						:disabled="gameStore.canAssignStorageStorer(storage, gameStore.selectedItem.storageSelectedCount) !== 0"
