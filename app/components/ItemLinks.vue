@@ -67,7 +67,7 @@
 
 		</div>
 
-		<div v-for="link in links" :key="link.id" class="ring ring-default rounded-md bg-neutral-900 py-3 px-3 space-y-2">
+		<div v-for="link in links" :key="link.id" class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-2">
 
 			<div class="grid grid-cols-2 gap-2">
 
