@@ -691,7 +691,9 @@ export const useGameStore = defineStore('game', {
 
 			// Manuals
 
-			this.manuals.filter(candidate => candidate.isProcessing).forEach(manual => {
+			for (const manual of this.manuals) {
+
+				if (!manual.isProcessing) continue
 
 				manual.remainingSeconds -= deltaSeconds
 				if (manual.remainingSeconds <= 0) {
@@ -706,19 +708,16 @@ export const useGameStore = defineStore('game', {
 					manual.isProcessing = false
 					manual.processCount = 0
 					manual.remainingSeconds = 0
-
-					this.checkForNewUnlocks()
-					this.updateAvailableCounts()
 				}
-			})
+			}
 
 			// Links
 
-			this.links.forEach(link => {
+			for (const link of this.links) {
 
 				if (!link.isProcessing) {
 
-					if (link.assignedCount <= 0 || itemCounts[link.sourceId] <= 0) return
+					if (link.assignedCount <= 0 || itemCounts[link.sourceId] <= 0) continue
 
 					let processCount = Math.min(Math.floor(itemCounts[link.sourceId] / link.capacity), link.assignedCount)
 
@@ -752,15 +751,15 @@ export const useGameStore = defineStore('game', {
 						link.isProcessing = false
 					}
 				}
-			})
+			}
 
 			// Prods
 
-			this.prods.forEach(prod => {
+			for (const prod of this.prods) {
 
 				if (!prod.isProcessing) {
 
-					if (prod.assignedCount <= 0) return
+					if (prod.assignedCount <= 0) continue
 
 					let processCount = prod.assignedCount
 
@@ -803,7 +802,6 @@ export const useGameStore = defineStore('game', {
 					if (prod.remainingSeconds <= 0) {
 
 						for (const output of prod.outputs) {
-							
 							itemCounts[output.id] += output.count * prod.processCount
 							if (itemCounts[output.id] > this.maxCapacities[output.id]) itemCounts[output.id] = this.maxCapacities[output.id]
 						}
@@ -811,12 +809,23 @@ export const useGameStore = defineStore('game', {
 						prod.isProcessing = false
 					}
 				}
-			})
+			}
+
+			// Update
+
+			let toUpdate = false
 
 			this.items.forEach(item => {
-				if (item.count !== itemCounts[item.id])
+				if (item.count !== itemCounts[item.id]) {
 					item.count = itemCounts[item.id]
+					toUpdate = true
+				}
 			})
+
+			if (toUpdate) {
+				this.updateAvailableCounts()
+				this.checkForNewUnlocks()
+			}
 
 			// Victory
 
@@ -924,35 +933,21 @@ export const useGameStore = defineStore('game', {
 			const counts: Record<string, number> = {}
 
 			for (const item of this.items) {
-				if (item.type === 'machine' || item.type === 'conveyor' || item.type === 'storer')
+				if (item.type === 'machine' || item.type === 'conveyor' || item.type === 'storer') {
 					counts[item.id] = item.count
+				}
 			}
 
 			for (const prod of this.prods) {
-				
-				if (prod.assignedCount < 1)
-					continue
-
-				if (counts[prod.machineId] === undefined) counts[prod.machineId] = this.itemMap[prod.machineId]?.count ?? 0
-				counts[prod.machineId] = (counts[prod.machineId] ?? 0) - prod.assignedCount
+				counts[prod.machineId] -= prod.assignedCount
 			}
 
 			for (const link of this.links) {
-				
-				if (link.assignedCount < 1)
-					continue
-
-				if (counts[link.conveyorId] === undefined) counts[link.conveyorId] = this.itemMap[link.conveyorId]?.count ?? 0
-				counts[link.conveyorId] = (counts[link.conveyorId] ?? 0) - link.assignedCount
+				counts[link.conveyorId] -= link.assignedCount
 			}
 
 			for (const storage of this.storages) {
-
-				if (storage.assignedCount < 1)
-					continue
-
-				if (counts[storage.storerId] === undefined) counts[storage.storerId] = this.itemMap[storage.storerId]?.count ?? 0
-				counts[storage.storerId] = (counts[storage.storerId] ?? 0) - storage.assignedCount
+				counts[storage.storerId] -= storage.assignedCount
 			}
 
 			this.availableCounts = counts
