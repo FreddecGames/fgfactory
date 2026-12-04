@@ -82,7 +82,6 @@
 				<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.prodInputs') }}</h4>
 
 				<div v-if="!prod.inputs" class="text-xs italic text-muted">{{ $t('item.noInput') }}</div>
-
 				<div v-else class="grid grid-cols-2 gap-y-1 gap-x-2">
 
 					<UButton v-for="input in prod.inputs" :key="input.id"

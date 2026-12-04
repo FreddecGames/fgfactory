@@ -714,9 +714,11 @@ export const useGameStore = defineStore('game', {
 
 			// Links
 
-			this.links.filter(link => link.assignedCount > 0).forEach(link => {
+			this.links.forEach(link => {
 
 				if (!link.isProcessing) {
+
+					if (link.assignedCount <= 0 || itemCounts[link.sourceId] <= 0) return
 
 					let processCount = Math.min(Math.floor(itemCounts[link.sourceId] / link.capacity), link.assignedCount)
 
@@ -754,9 +756,11 @@ export const useGameStore = defineStore('game', {
 
 			// Prods
 
-			this.prods.filter(prod => prod.assignedCount > 0).forEach(prod => {
+			this.prods.forEach(prod => {
 
 				if (!prod.isProcessing) {
+
+					if (prod.assignedCount <= 0) return
 
 					let processCount = prod.assignedCount
 
