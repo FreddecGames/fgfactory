@@ -82,6 +82,20 @@
 		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
         },
 
+		{ "id":"rotor", "type":"item", "group":"component_3", "stack":100,
+		  "reqs":{ "phase_0":1 },
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
+        },
+		{ "id":"reinforced_plate", "type":"item", "group":"component_3", "stack":100,
+		  "reqs":{ "phase_0":1 },
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
+        },
+
+		{ "id":"smart_plate", "type":"item", "group":"component_4", "stack":100,
+		  "reqs":{ "phase_0":1 },
+		  "conveyors":[ "conveyor_solid" ], "storers":[ "storer_solid" ]
+        },
+
 		{ "id":"generator_biomass", "type":"machine", "group":"generator", "initialCount":1,
 		  "reqs":{ "onboarding_1":1 },
 		  "coeff":1
@@ -102,11 +116,11 @@
 		  "coeff":1, "energy":{ "energy_biomass":5 }
         },
 
-		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic", "initialCount":8,
+		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic", "stack":100, "initialCount":8,
 		  "reqs":{ "onboarding_1":1 },
 		  "capacity":1, "seconds":1
         },
-		{ "id":"conveyor_energy", "type":"conveyor", "group":"logistic", "initialCount":7,
+		{ "id":"conveyor_energy", "type":"conveyor", "group":"logistic", "stack":100, "initialCount":7,
 		  "reqs":{ "onboarding_2":1 },
 		  "capacity":1, "seconds":1
         },
