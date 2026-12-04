@@ -2,6 +2,7 @@
 	"groups": {
 
         "onboarding": "Installation",
+		"project": "Final Project",
 
         "energy": "Energy",
         "extracted": "Extracted",
@@ -22,7 +23,9 @@
 		"onboarding_1": "The first automation machine has been unlocked, so now you can automate Biomass gathering. Let's go to work!",
 		"onboarding_2": "Good job! A little more complex than biomass automation, you can now produce energy. Most of the machines need energy to operate so let's produce some ;) Tip: don't gorget to distribute your biomass to the generator!",
 		"onboarding_3": "Excellent! You've mastered the basics and can now tackle more advanced production challenges. Let's automate smelting! Tip: put in place the energy distribution system!",
-		"onboarding_4": "Congratulations! You re on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!"
+		"onboarding_4": "Congratulations! You re on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!",
+
+		"phase_0": "The final project is to build a massive production line that produces tons of widgets. This will require all of your skills and knowledge, so get ready to put everything you've learned to the test! Complete phase #0!"
 	},
 
 	"items": {
@@ -33,7 +36,9 @@
 		"onboarding_3": "Smelting",
 		"onboarding_4": "Automation",
 
-		"energy": "Energy",
+		"phase_0": "Phase #0",
+
+		"energy_biomass": "Biomass Energy",
 
 		"iron": "Iron",
 		"copper": "Copper",

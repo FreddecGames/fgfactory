@@ -20,7 +20,7 @@
 				<h3 class="text-md font-bold text-white">{{ $t(gameStore.itemNames[gameStore.selectedItem.id]) }}</h3>
 			</div>
 
-			<div class="ring ring-default rounded-md bg-neutral-900 p-2">
+			<div class="ring ring-default rounded-md bg-neutral-900 p-3">
 				<span class="text-xs text-muted">{{ $t('desc.' + gameStore.selectedItem.id) }}</span>
 			</div>
 
@@ -29,13 +29,13 @@
 		<!-- Mission Objectives -->
 		<div v-if="gameStore.selectedItem.count < 1" class="space-y-2">
 
-			<h4 class="text-xs uppercase font-semibold text-muted">{{ $t('mission.objectives') }}</h4>
+			<h3 class="text-md font-semibold text-muted">{{ $t('mission.objectives') }}</h3>
 
-			<div class="ring ring-default rounded-md bg-neutral-900 p-2 space-y-2">
+			<div class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-2">
 
 				<div v-if="!gameStore.selectedItem.costs || gameStore.selectedItem.costs.length === 0" class="py-1.5 text-xs italic text-muted">{{ $t('mission.noObjective') }}</div>
 
-				<div class="grid grid-cols-2 gap-2">
+				<div class="grid grid-cols-2 gap-x-2 gap-y-1">
 					<UButton v-for="cost in gameStore.selectedItem.costs" :key="cost.id"
 						color="neutral" variant="soft" size="sm" block
 						@click="gameStore.selectItem(cost.id)"
@@ -75,7 +75,7 @@
 
 			<div class="grid grid-cols-2 gap-2">
 
-				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-3 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.production') }}</h4>
 
@@ -85,7 +85,7 @@
 
 				</div>
 
-				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-3 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.stock') }}</h4>
 
@@ -128,7 +128,7 @@
 
 			<div class="grid grid-cols-2 gap-2">
 
-				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-3 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('machine.available') }}</h4>
 
@@ -137,7 +137,7 @@
 
 				</div>
 
-				<div class="ring ring-default rounded-md bg-neutral-900 p-2 text-xs space-y-1">
+				<div class="ring ring-default rounded-md bg-neutral-900 p-3 text-xs space-y-1">
 
 					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('machine.stock') }}</h4>
 

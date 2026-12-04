@@ -37,6 +37,23 @@
 		return Math.min(100, Math.max(0, ((totalDuration - prod.remainingSeconds) / totalDuration) * 100))
 	}
 
+	function getProdStatus(prod: any): number {
+
+		if (prod.inputs) {
+			for (const input of prod.inputs) {
+				if (gameStore.linkMap[input.id + '_' + prod.id].count < input.count)
+					return -1
+			}
+		}
+
+		for (const output of prod.outputs) {
+			if (gameStore.itemMap[output.id].count >= gameStore.maxCapacities[output.id])
+				return -2
+		}
+
+		return 0
+	}
+
 </script>
 
 <template>
@@ -45,7 +62,7 @@
 
 		<div class="flex items-center justify-between gap-2">
 
-			<h3 class="text-xs uppercase font-semibold text-muted">{{ $t('item.prods') }}</h3>
+			<h3 class="text-md font-semibold text-muted">{{ $t('item.prods') }}</h3>
 
 			<div class="flex items-center gap-1">					
 				<UButton v-for="count in gameStore.selectedItem.prodCounts" size="xs"
@@ -58,7 +75,34 @@
 
 		</div>
 
-		<div v-for="prod in prods" :key="prod.id" class="ring ring-default rounded-md bg-neutral-900 p-2 space-y-2">
+		<div v-for="prod in prods" :key="prod.id" class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-2">
+
+			<div class="space-y-1">
+
+				<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.prodInputs') }}</h4>
+
+				<div v-if="!prod.inputs" class="text-xs italic text-muted">{{ $t('item.noInput') }}</div>
+
+				<div v-else class="grid grid-cols-2 gap-y-1 gap-x-2">
+
+					<UButton v-for="input in prod.inputs" :key="input.id"
+						color="neutral" variant="soft" size="sm" block
+						@click="gameStore.selectItem(input.id)"
+						class="flex items-center gap-2">
+						<img :src="gameStore.itemImgs[input.id]" class="size-3" />
+						<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[input.id]) }}</span>
+						<span>
+							<span :class="gameStore.linkMap[input.id + '_' + prod.id].count >= input.count * prod.assignedCount ? 'text-success' : 'text-error'">{{ formatNumber(gameStore.linkMap[input.id + '_' + prod.id].count) }}</span>
+							<span class="text-muted"> | </span>
+							<span :class="prod.assignedCount <= 0 ? 'text-muted' : ''">{{ formatNumber(input.count * prod.assignedCount) }}</span>
+						</span>
+					</UButton>
+
+				</div>
+
+			</div>
+
+			<USeparator />
 
 			<div class="grid grid-cols-2 gap-2">
 
@@ -88,70 +132,21 @@
 
 			</div>
 
-			<USeparator />
-
-			<div class="grid grid-cols-2 gap-2">
-
-				<div class="space-y-2">
-
-					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.prodInputs') }}</h4>
-					<div class="space-y-1">
-
-						<div v-if="!prod.inputs" class="py-1.5 text-xs italic text-muted">{{ $t('item.noInput') }}</div>
-
-						<UButton v-for="input in prod.inputs" :key="input.id"
-							color="neutral" variant="soft" size="sm" block
-							@click="gameStore.selectItem(input.id)"
-							class="flex items-center gap-2">
-							<img :src="gameStore.itemImgs[input.id]" class="size-3" />
-							<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[input.id]) }}</span>
-							<span>
-								<span :class="gameStore.linkMap[input.id + '_' + prod.id].count >= input.count * prod.assignedCount ? 'text-success' : 'text-error'">{{ formatNumber(gameStore.linkMap[input.id + '_' + prod.id].count) }}</span>
-								<span class="text-muted"> | </span>
-								<span :class="prod.assignedCount <= 0 ? 'text-muted' : ''">{{ formatNumber(input.count * prod.assignedCount) }}</span>
-							</span>
-						</UButton>
-
-					</div>
-
-				</div>
-
-				<div class="space-y-2">
-
-					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.prodOutputs') }}</h4>
-					<div class="space-y-1">
-
-						<UButton v-for="output in prod.outputs" :key="output.id"
-							color="neutral" variant="soft" size="sm" block
-							@click="gameStore.selectItem(output.id)"
-							class="flex items-center gap-2">
-
-							<span class="flex-1 flex items-center gap-2">
-								<img :src="gameStore.itemImgs[output.id]" class="size-3" />
-								<UBadge size="xs" variant="subtle" color="neutral">+{{ formatNumber(output.count * prod.assignedCount) }}</UBadge>
-							</span>
-
-							<span>
-								<span v-if="gameStore.itemMap[output.id].count >= gameStore.maxCapacities[output.id]" class="text-error font-semibold">{{ formatNumber(gameStore.itemMap[output.id].count) }}</span>
-								<span v-else-if="gameStore.itemMap[output.id].count > 0" class="text-white font-semibold">{{ formatNumber(gameStore.itemMap[output.id].count) }}</span>
-								<span v-else-if="gameStore.itemMap[output.id].count < 0" class="text-error font-semibold">{{ formatNumber(gameStore.itemMap[output.id].count) }}</span>
-								<span v-else class="text-muted font-semibold">{{ formatNumber(gameStore.itemMap[output.id].count) }}</span>
-								<span class="text-muted font-semibold"> / {{ formatNumber(gameStore.maxCapacities[output.id]) }}</span>
-							</span>
-
-						</UButton>
-
-					</div>
-
-				</div>
-
-			</div>
-
 			<div class="flex-1 flex flex-col items-end gap-1">
 
 				<div class="w-full flex justify-end gap-2">
+
+					<div class="flex-1 text-xs">
+						<span v-if="prod.assignedCount <= 0" class="text-muted italic">Stopped &middot; No machine assigned</span>
+						<span v-else-if="getProdStatus(prod) === -1" class="text-error italic">Stopped &middot; Not enough input stock</span>
+						<span v-else-if="getProdStatus(prod) === -2" class="text-error italic">Stopped &middot; Output is full</span>
+						<span v-else-if="prod.processCount > 0 && prod.processCount < prod.assignedCount" class="text-warning italic">Running &middot; Not at 100%</span>
+						<span v-else-if="prod.processCount >= prod.assignedCount" class="text-success italic">Running &middot; At 100%</span>
+					</div>
+
 					<span v-if="prod.isProcessing" class="text-end text-xs text-primary">{{ formatTime(prod.remainingSeconds) }}</span>
-					<span v-else class="text-end text-xs text-muted">{{ formatTime(prod.seconds * prod.assignedCount) }}</span>
+					<span v-else class="text-end text-xs text-muted">{{ formatTime(prod.seconds) }}</span>
+
 				</div>
 
 				<UProgress :model-value="getProdProgress(prod)" size="sm" color="primary" class="flex-1" />

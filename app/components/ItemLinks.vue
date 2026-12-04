@@ -35,6 +35,17 @@
 		return Math.min(100, Math.max(0, ((totalDuration - link.remainingSeconds) / totalDuration) * 100))
 	}
 
+	function getProdInput(link: any): number {
+		
+		const prod = gameStore.prods.find(p => p.id === link.prodId)
+		if (!prod) return 0
+
+		const input = prod.inputs.find(i => i.id === props.itemId)
+		if (!input) return 0
+
+		return input.count * prod.assignedCount / prod.seconds
+	}
+
 </script>
 
 <template>
@@ -43,7 +54,7 @@
 
 		<div class="flex items-center justify-between gap-2">
 
-			<h3 class="text-xs uppercase font-semibold text-muted">{{ $t('item.links') }}</h3>
+			<h3 class="text-md font-semibold text-muted">{{ $t('item.links') }}</h3>
 
 			<div class="flex items-center gap-1">					
 				<UButton v-for="count in gameStore.selectedItem.linkCounts" size="xs"
@@ -56,20 +67,37 @@
 
 		</div>
 
-		<div v-for="link in links" :key="link.id" class="ring ring-default rounded-md bg-neutral-900 p-2 space-y-2">
+		<div v-for="link in links" :key="link.id" class="ring ring-default rounded-md bg-neutral-900 py-3 px-3 space-y-2">
 
 			<div class="grid grid-cols-2 gap-2">
 
 				<UButton color="neutral" variant="soft" size="sm" block
-					@click="gameStore.selectItem(link.conveyorId)"
+					@click="gameStore.selectItem(link.destId)"
 					class="flex items-center gap-2">
-					<img :src="gameStore.itemImgs[link.conveyorId]" class="size-3" />
-					<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[link.conveyorId]) }}</span>
-					<UBadge v-if="gameStore.availableCounts[link.conveyorId] >= gameStore.selectedItem.linkSelectedCount" variant="subtle" color="success" size="xs">{{ formatNumber(gameStore.availableCounts[link.conveyorId]) }}</UBadge>
-					<UBadge v-else variant="subtle" color="error" size="xs">{{ formatNumber(gameStore.availableCounts[link.conveyorId]) }}</UBadge>
+					<img :src="gameStore.itemImgs[link.destId]" class="size-3" />
+					<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[link.destId]) }}</span>
+					<span>
+						
+						<span v-if="link.assignedCount <= 0" class="text-muted">{{ formatNumber(link.capacity * link.assignedCount) }}</span>
+						<span v-else-if="link.capacity * link.assignedCount > getProdInput(link)" class="text-success">{{ formatNumber(link.capacity * link.assignedCount) }}</span>
+						<span v-else class="text-warning">{{ formatNumber(link.capacity * link.assignedCount) }}</span>
+
+						<span class="text-muted"> | </span>
+						<span>{{ formatNumber(getProdInput(link)) }}</span>
+						<span class="text-muted"> /s</span>
+
+					</span>
 				</UButton>
 
 				<div class="flex items-center gap-2 justify-end">
+
+					<UButton color="neutral" variant="soft" size="sm" block
+						@click="gameStore.selectItem(link.conveyorId)"
+						class="flex items-center gap-2">
+						<img :src="gameStore.itemImgs[link.conveyorId]" class="size-3" />
+						<UBadge v-if="gameStore.availableCounts[link.conveyorId] >= gameStore.selectedItem.linkSelectedCount" variant="subtle" color="success" size="xs">{{ formatNumber(gameStore.availableCounts[link.conveyorId]) }}</UBadge>
+						<UBadge v-else variant="subtle" color="error" size="xs">{{ formatNumber(gameStore.availableCounts[link.conveyorId]) }}</UBadge>
+					</UButton>
 					
 					<UButton :color="gameStore.canUnassignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount) === 0 ? 'error' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"
 						:disabled="gameStore.canUnassignLinkConveyor(link, gameStore.selectedItem.linkSelectedCount) !== 0"
@@ -86,66 +114,21 @@
 
 			</div>
 
-			<USeparator />
-
-			<div class="grid grid-cols-2 gap-2">
-
-				<div class="space-y-2">
-
-					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.linkInput') }}</h4>
-					<div class="space-y-1">
-
-						<UButton color="neutral" variant="soft" size="sm" block
-							@click="gameStore.selectItem(link.sourceId)"
-							class="flex items-center gap-2">
-							<img :src="gameStore.itemImgs[link.sourceId]" class="size-3" />
-							<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[link.sourceId]) }}</span>
-							<span>
-								<span :class="gameStore.itemMap[link.sourceId].count >= link.capacity * link.assignedCount ? 'text-success' : 'text-error'">{{ formatNumber(gameStore.itemMap[link.sourceId].count) }}</span>
-								<span class="text-muted"> | </span>
-								<span :class="link.assignedCount <= 0 ? 'text-muted' : ''">{{ formatNumber(link.capacity * link.assignedCount) }}</span>
-							</span>
-						</UButton>
-
-					</div>
-
-				</div>
-
-				<div class="space-y-2">
-
-					<h4 class="text-xs font-semibold text-neutral-400">{{ $t('item.linkOutput') }}</h4>
-					<div class="space-y-1">
-
-						<UButton color="neutral" variant="soft" size="sm" block
-							@click="gameStore.selectItem(link.destId)"
-							class="flex items-center gap-2">
-
-							<span class="flex-1 flex items-center gap-2">
-								<img :src="gameStore.itemImgs[link.destId]" class="size-3" />
-								<UBadge size="xs" variant="subtle" color="neutral">+{{ formatNumber(link.capacity * link.assignedCount) }}</UBadge>
-							</span>
-
-							<span>
-								<span v-if="link.count >= link.max" class="text-error font-semibold">{{ formatNumber(link.count) }}</span>
-								<span v-else-if="link.count > 0" class="text-white font-semibold">{{ formatNumber(link.count) }}</span>
-								<span v-else-if="link.count < 0" class="text-error font-semibold">{{ formatNumber(link.count) }}</span>
-								<span v-else class="text-muted font-semibold">{{ formatNumber(link.count) }}</span>
-								<span class="text-muted font-semibold"> / {{ formatNumber(link.max) }}</span>
-							</span>
-
-						</UButton>
-
-					</div>
-
-				</div>
-
-			</div>
-
 			<div class="flex-1 flex flex-col items-end gap-1">
 
 				<div class="w-full flex justify-end gap-2">
+
+					<div class="flex-1 text-xs">
+						<span v-if="link.assignedCount <= 0" class="text-muted italic">Stopped &middot; No conveyor assigned</span>
+						<span v-else-if="gameStore.itemMap[link.sourceId].count < link.capacity" class="text-error italic">Stopped &middot; Not enough source stock</span>
+						<span v-else-if="link.count >= link.max" class="text-error italic">Stopped &middot; Destination is full</span>
+						<span v-else-if="link.processCount > 0 && link.processCount < link.assignedCount" class="text-warning italic">Running &middot; Not at 100%</span>
+						<span v-else-if="link.processCount >= link.assignedCount" class="text-success italic">Running &middot; At 100%</span>
+					</div>
+
 					<span v-if="link.isProcessing" class="text-end text-xs text-primary">{{ formatTime(link.remainingSeconds) }}</span>
-					<span v-else class="text-end text-xs text-muted">{{ formatTime(link.seconds * link.assignedCount) }}</span>
+					<span v-else class="text-end text-xs text-muted">{{ formatTime(link.seconds) }}</span>
+
 				</div>
 
 				<UProgress :model-value="getLinkProgress(link)" size="sm" color="primary" class="flex-1" />

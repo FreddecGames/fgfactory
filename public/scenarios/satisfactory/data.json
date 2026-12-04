@@ -9,7 +9,7 @@
         },
 		{ "id":"onboarding_2", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_1":1 },
-		  "costs":{ "energy":1000 }
+		  "costs":{ "energy_biomass":1000 }
         },
 		{ "id":"onboarding_3", "type":"mission", "group":"onboarding", "stack":1,
 		  "reqs":{ "onboarding_2":1 },
@@ -20,7 +20,12 @@
 		  "costs":{ "screws":50 }
         },
 
-		{ "id":"energy", "type":"energy", "group":"energy", "stack":10000,
+		{ "id":"phase_0", "type":"mission", "group":"project", "stack":1,
+		  "reqs":{ "onboarding_4":1 },
+		  "costs":{ "iron_rod":400, "iron_plate":250, "wire":1500, "concrete":500 }
+        },
+
+		{ "id":"energy_biomass", "type":"energy", "group":"energy", "stack":10000,
 		  "reqs":{ "onboarding_1":1 },
 		  "conveyors":[ "conveyor_energy" ]
         },
@@ -89,12 +94,12 @@
 
 		{ "id":"smelter", "type":"machine", "group":"transformer", "initialCount":2,
 		  "reqs":{ "onboarding_2":1 },
-		  "coeff":1, "energy":{ "energy":5 }
+		  "coeff":1, "energy":{ "energy_biomass":5 }
         },
 
 		{ "id":"builder", "type":"machine", "group":"assembler", "initialCount":5,
 		  "reqs":{ "onboarding_3":1 },
-		  "coeff":1, "energy":{ "energy":5 }
+		  "coeff":1, "energy":{ "energy_biomass":5 }
         },
 
 		{ "id":"conveyor_solid", "type":"conveyor", "group":"logistic", "initialCount":8,
@@ -114,7 +119,7 @@
 
 	"recipes":[
 
-		{ "id":"energy_biomass", "seconds":1, "outputs":{ "energy":30 },
+		{ "id":"energy_biomass", "seconds":1, "outputs":{ "energy_biomass":30 },
 		  "inputs":{ "biomass":0.25 },
 		  "machines":[ "generator_biomass" ]
 		},
@@ -189,11 +194,11 @@
 
 		{ "id":"conveyor_solid", "seconds":5, "outputs":{ "conveyor_solid":1 },
 		  "inputs":{ "iron_plate":1 },
-		  "machines":[ "manual" ]
+		  "machines":[ "manual", "builder" ]
 		},
 		{ "id":"conveyor_energy", "seconds":5, "outputs":{ "conveyor_energy":1 },
 		  "inputs":{ "iron_rod":1, "wire":3, "cable":1, "concrete":1 },
-		  "machines":[ "manual" ]
+		  "machines":[ "manual", "builder" ]
 		},
 
 		{ "id":"storer_solid", "seconds":5, "outputs":{ "storer_solid":1 },

@@ -35,7 +35,7 @@
 
 		<div class="flex items-center justify-between gap-2">
 
-			<h3 class="text-xs uppercase font-semibold text-muted">{{ $t('item.storages') }}</h3>
+			<h3 class="text-md font-semibold text-muted">{{ $t('item.storages') }}</h3>
 
 			<div class="flex items-center gap-1">					
 				<UButton v-for="count in gameStore.selectedItem.storageCounts" size="xs"
@@ -48,7 +48,7 @@
 
 		</div>
 
-		<div v-for="storage in storages" :key="storage.id" class="ring ring-default rounded-md bg-neutral-900 p-2 space-y-2">
+		<div v-for="storage in storages" :key="storage.id" class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-2">
 
 			<div class="grid grid-cols-2 gap-2">
 
@@ -78,7 +78,7 @@
 
 			</div>
 
-			<div class="flex items-center gap-2">
+			<div class="flex items-center gap-2 italic">
 				<span class="text-xs text-muted">{{ $t('item.storageCapacity') }}</span>
 				<span class="text-xs text-success">+{{ gameStore.selectedItem.storageSelectedCount * gameStore.itemMap[gameStore.selectedItem.id].stack * storage.slots }}</span>
 			</div>

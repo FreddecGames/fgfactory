@@ -736,8 +736,6 @@ export const useGameStore = defineStore('game', {
 					else {
 
 						link.isProcessing = false
-						link.processCount = 0
-						link.remainingSeconds = 0
 					}
 				}
 
@@ -750,8 +748,6 @@ export const useGameStore = defineStore('game', {
 						if (link.count > link.max) link.count = link.max
 
 						link.isProcessing = false
-						link.processCount = 0
-						link.remainingSeconds = 0
 					}
 				}
 			})
@@ -794,8 +790,6 @@ export const useGameStore = defineStore('game', {
 					else {
 
 						prod.isProcessing = false
-						prod.processCount = 0
-						prod.remainingSeconds = 0
 					}
 				}
 
@@ -811,8 +805,6 @@ export const useGameStore = defineStore('game', {
 						}
 
 						prod.isProcessing = false
-						prod.processCount = 0
-						prod.remainingSeconds = 0
 					}
 				}
 			})

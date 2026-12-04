@@ -45,7 +45,7 @@
 
 		<div class="flex items-center justify-between gap-2">
 
-			<h3 class="text-xs uppercase font-semibold text-muted">{{ $t('item.manuals') }}</h3>
+			<h3 class="text-md font-semibold text-muted">{{ $t('item.manuals') }}</h3>
 
 			<div class="flex items-center gap-1">					
 				<UButton v-for="count in gameStore.selectedItem.manualCounts" size="xs"

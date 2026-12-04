@@ -521,7 +521,7 @@
 
 			<!-- Page Content -->
 			<div class="flex-1 flex flex-col">
-				<UContainer class="pt-[96px] pb-[48px] flex-1 sm:px-3 lg:px-3 max-w-sm mx-auto bg-neutral-900/70 px-3 flex flex-col space-y-6">
+				<UContainer class="pt-[96px] pb-[48px] flex-1 sm:px-3 lg:px-3 max-w-sm mx-auto bg-neutral-900/70 px-3 flex flex-col space-y-8">
 					<slot />
 				</UContainer>
 			</div>
