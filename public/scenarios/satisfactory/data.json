@@ -20,6 +20,11 @@
 		  "costs":{ "screws":50 }
         },
 
+		{ "id":"assembly", "type":"mission", "group":"production", "stack":1,
+		  "reqs":{ "phase_0":1 },
+		  "costs":{ "iron_rod":200, "iron_plate":300, "cable":200, "screws":500 }
+        },
+
 		{ "id":"phase_0", "type":"mission", "group":"project", "stack":1,
 		  "reqs":{ "onboarding_4":1 },
 		  "costs":{ "iron_rod":400, "iron_plate":250, "wire":1500, "concrete":500 }
@@ -120,7 +125,7 @@
 		  "coeff":1, "energy":{ "energy_biomass":5 }
         },
 		{ "id":"assembler", "type":"machine", "group":"assembler", "initialCount":2,
-		  "reqs":{ "phase_0":1 },
+		  "reqs":{ "assembly":1 },
 		  "coeff":1, "energy":{ "energy_biomass":15 }
         },
 
