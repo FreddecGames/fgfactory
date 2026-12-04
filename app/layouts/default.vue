@@ -378,13 +378,13 @@
 								:class="gameStore.selectedItem?.type === 'mission' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-2xs p-2 space-y-4">
+								<div class="w-2xs sm:w-lg md:w-xl lg:w-2xl p-2 space-y-4">
 
 									<div v-for="(items, group) in groupedMissions" :key="group" class="space-y-2">
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
 
-										<div class="grid grid-cols-2 gap-1">
+										<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1">
 											<div v-for="item in items" :key="item.id">
 
 												<UButton v-if="item.count > 0" variant="soft" color="success" size="sm" block
@@ -429,7 +429,7 @@
 								:class="gameStore.selectedItem?.type === 'item' || gameStore.selectedItem?.type === 'energy' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-2xs p-2 space-y-4">
+								<div class="w-2xs sm:w-lg md:w-xl lg:w-2xl p-2 space-y-4">
 
 									<div v-if="Object.keys(groupedItems).length === 0" class="text-xs text-center italic text-muted">{{ $t('item.noItem') }}</div>
 
@@ -437,7 +437,7 @@
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
 
-										<div class="grid grid-cols-2 gap-1">
+										<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1">
 											<div v-for="item in items" :key="item.id">
 
 												<UButton variant="soft" size="sm" block
@@ -474,7 +474,7 @@
 								:class="gameStore.selectedItem?.type === 'machine' || gameStore.selectedItem?.type === 'conveyor' || gameStore.selectedItem?.type === 'storer' ? '' : 'text-muted'" />
 
 							<template #content>
-								<div class="w-2xs p-2 space-y-4">
+								<div class="w-2xs sm:w-lg md:w-xl lg:w-2xl p-2 space-y-4">
 
 									<div v-if="Object.keys(groupedMachines).length === 0" class="text-xs text-center italic text-muted">{{ $t('machine.noMachine') }}</div>
 
@@ -482,7 +482,7 @@
 
 										<h2 class="text-xs font-semibold text-neutral-400">{{ $t('groups.' + group) }}</h2>
 
-										<div class="grid grid-cols-2 gap-1">
+										<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1">
 											<div v-for="item in items" :key="item.id">
 
 												<UButton variant="soft" size="sm" block

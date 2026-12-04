@@ -20,7 +20,8 @@ export const useFormatNumber = () => {
 		if (!formatter) {
 			formatter = new Intl.NumberFormat(locale.value, {
 				minimumFractionDigits: 0,
-				maximumFractionDigits: maxDecimals
+				maximumFractionDigits: maxDecimals,
+				notation: 'compact'
 			})
 			localeFormatters.set(maxDecimals, formatter)
 		}
