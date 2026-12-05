@@ -29,7 +29,7 @@
 
 	function getLinkProgress(link: any): number {
 
-		const totalDuration = link.seconds * link.processCount
+		const totalDuration = link.seconds
 		if (!link.isProcessing || totalDuration <= 0) return 0
 
 		return Math.min(100, Math.max(0, ((totalDuration - link.remainingSeconds) / totalDuration) * 100))

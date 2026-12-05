@@ -2,6 +2,8 @@
 
 import { defineStore } from 'pinia'
 
+export const GAME_TICK_SECONDS = 0.05
+
 const LOCAL_DATA_NAME = 'fgfactory_save'
 
 const AVAILABLE_SCENARIOS = [
@@ -106,6 +108,7 @@ export const useGameStore = defineStore('game', {
 		isRefreshing: false,
 		totalPlayTime: 0,
 		currentScenarioId: AVAILABLE_SCENARIOS[0]?.id as string | null,
+		isOfflineProgressing: false,
 
 		winConditions: null as Record<string, number> | null,
 
@@ -257,7 +260,7 @@ export const useGameStore = defineStore('game', {
 
 		saveLocalData() {
 
-			if (!import.meta.client) return
+			if (!import.meta.client || this.isOfflineProgressing) return
 
 			this.lastSaveDate = Date.now()
 
@@ -654,30 +657,51 @@ export const useGameStore = defineStore('game', {
 
 			// Offline gains
 
-			if (this.lastSaveDate > 0) this.processOfflineProgress()
+			if (this.lastSaveDate > 0) await this.processOfflineProgress()
 		},
 
 		// Game tick
 
 		togglePause() { this.isPaused = !this.isPaused },
 
-		processOfflineProgress() {
+		async processOfflineProgress() {
+
+			if (!import.meta.client || this.isOfflineProgressing) return
 
 			const now = Date.now()
 			let offlineSeconds = Math.max(0, (now - this.lastSaveDate) / 1000)
 			offlineSeconds = Math.min(offlineSeconds, 43200)
-
 			if (offlineSeconds <= 0) return
 
-			const tickSeconds = 2
-			while (offlineSeconds > 0) {
-
-				const currentTick = Math.min(offlineSeconds, tickSeconds)
-				this.processGameTick(currentTick)
-				offlineSeconds -= currentTick
+			if (this.isPaused) {
+				this.lastSaveDate = now
+				return
 			}
 
-			this.lastSaveDate = now
+			this.isOfflineProgressing = true
+
+			try {
+
+				let ticksUntilYield = 0
+
+				while (offlineSeconds > 0) {
+
+					const currentTick = Math.min(offlineSeconds, GAME_TICK_SECONDS)
+					this.processGameTick(currentTick)
+					offlineSeconds -= currentTick
+
+					if (++ticksUntilYield >= 1000 && offlineSeconds > 0) {
+						ticksUntilYield = 0
+						await new Promise<void>(resolve => setTimeout(resolve, 0))
+					}
+				}
+
+				this.lastSaveDate = now
+			}
+			finally {
+
+				this.isOfflineProgressing = false
+			}
 		},
 
 		processGameTick(deltaSeconds: number) {

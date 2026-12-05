@@ -4,13 +4,13 @@
 	
 	const { formatNumber } = useFormatNumber()
 
-	import { useGameStore } from '~/stores/game'
+	import { GAME_TICK_SECONDS, useGameStore } from '~/stores/game'
 
 	const gameStore = useGameStore()
 
 	// Game tick
 
-	const fixedTickSeconds = 0.05
+	const fixedTickSeconds = GAME_TICK_SECONDS
 
 	let lastTimestamp = 0
 	let tickAccumulator = 0
@@ -18,7 +18,7 @@
 
 	const scheduleNextTick = () => {
 
-		if (animationFrameId !== null || document.hidden || gameStore.isPaused)
+		if (animationFrameId !== null || document.hidden || gameStore.isPaused || gameStore.isOfflineProgressing)
 			return
 
 		animationFrameId = requestAnimationFrame(runGameLoop)
@@ -186,9 +186,12 @@
 
 		if (hasLoadedGame) {
 
-			gameStore.processOfflineProgress()
-
-			scheduleNextTick()
+			void gameStore.processOfflineProgress()
+				.then(scheduleNextTick)
+				.catch((err: unknown) => {
+					loadingError.value = err instanceof Error ? err.message : String(err)
+					console.error(err)
+				})
 		}
 	}
 
@@ -295,7 +298,7 @@
 	<div class="min-h-screen text-neutral-100 flex flex-col">
 
 		<!-- Loading Card -->
-		<div v-if="isLoading" class="flex flex-col items-center justify-center min-h-screen py-12 px-4 text-center">
+		<div v-if="isLoading || gameStore.isOfflineProgressing" class="flex flex-col items-center justify-center min-h-screen py-12 px-4 text-center">
 			<UCard :ui="{ 'body': 'p-3 sm:p-3 max-w-md' }">
 				<div class="space-y-2">
 
@@ -541,5 +544,7 @@
 
 	<!-- Victory Modal -->
 	<ModalVictory v-model:open="gameStore.isVictoryModalOpen" />
+
+	<div v-if="gameStore.isOfflineProgressing && !isLoading" class="fixed inset-0 z-[100] bg-neutral-950/50" />
 
 </template>

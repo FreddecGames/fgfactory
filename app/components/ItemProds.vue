@@ -31,7 +31,7 @@
 
 	function getProdProgress(prod: any): number {
 
-		const totalDuration = prod.seconds * prod.processCount
+		const totalDuration = prod.seconds
 		if (!prod.isProcessing || totalDuration <= 0) return 0
 
 		return Math.min(100, Math.max(0, ((totalDuration - prod.remainingSeconds) / totalDuration) * 100))
