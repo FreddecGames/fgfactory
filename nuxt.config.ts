@@ -20,7 +20,10 @@ export default defineNuxtConfig({
     },
 
 	nitro: {
-		preset: 'github-pages'
+		preset: 'github-pages',
+		prerender: {
+			ignore: ['/index.html']
+		}
 	},
 
 	i18n: {
