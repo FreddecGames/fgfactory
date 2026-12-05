@@ -15,6 +15,7 @@
     "@nuxtjs/i18n": "^10.6.0",
     "@pinia/nuxt": "^1.0.3",
     "nuxt": "^4.6.3",
+    "nuxt-gtag": "^5.1.0",
     "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.45",
