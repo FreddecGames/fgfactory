@@ -164,7 +164,7 @@
 		{ "id":"energy_fuel", "machines":[ "fuel_powered_generator" ], "seconds":1, "outputs":{ "energy":250 }, "inputs":{ "fuel":0.35 } },
 		{ "id":"energy_nuclear", "machines":[ "nuclear_power_plant" ], "seconds":1, "outputs":{ "energy":2500 }, "inputs":{ "uranium_fuel_rod":0.003, "water":4 } },
 
-		{ "id":"iron", "machines":[ "miner_0" ], "seconds":1, "outputs":{ "iron":1 } },
+		{ "id":"iron", "machines":[ "miner_0", "miner_1", "miner_2", "miner_3" ], "seconds":1, "outputs":{ "iron":1 } },
 
 		{ "id":"iron_ingot", "machines":[ "smelter" ], "seconds":2, "outputs":{ "iron_ingot":1 }, "inputs":{ "iron":1 } },
 

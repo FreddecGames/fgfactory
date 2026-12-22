@@ -33,7 +33,6 @@ interface Item {
 	reqs?: { id: string, count: number }[]
 	stack?: number
 	costs?: { id: string, count: number }[]
-	slots?: number
 	speed?: number
 	energy?: number
 	seconds?: number
@@ -67,15 +66,21 @@ interface Link {
 	destId: string
 	sourceId: string
 
+	max: number
+	count: number
+
+	conveyances: Conveyance[]
+}
+
+interface Conveyance {
+
+	conveyorId: string
 	capacity: number
 	seconds: number
 
 	counts: number[]
 	selectedCount: number
 
-	max: number
-	count: number
-	conveyorId: string
 	assignedCount: number
 
 	isProcessing: boolean
@@ -104,7 +109,7 @@ interface Storage {
 	id: string
 	itemId: string
 
-	slots: number
+	stock: number
 
 	counts: number[]
 	selectedCount: number
@@ -241,14 +246,17 @@ export const useGameStore = defineStore('game', {
 					remainingSeconds: p.remainingSeconds || 0,
 				})),
 
-				links: this.links.filter(l => l.assignedCount > 0).map(l => ({
+				links: this.links.filter(l => l.conveyances.some(c => c.assignedCount > 0)).map(l => ({
 					id: l.id,
 					count: l.count,
-					selectedCount: l.selectedCount || 0,
-					assignedCount: l.assignedCount || 0,
-					isProcessing: l.isProcessing,
-					processCount: l.processCount || 0,
-					remainingSeconds: l.remainingSeconds || 0,
+					conveyances: l.conveyances.filter(c => c.assignedCount > 0).map(c => ({
+						conveyorId: c.conveyorId,
+						selectedCount: c.selectedCount || 0,
+						assignedCount: c.assignedCount || 0,
+						isProcessing: c.isProcessing,
+						processCount: c.processCount || 0,
+						remainingSeconds: c.remainingSeconds || 0,
+					})),
 				})),
 
 				manuals: this.manuals.filter(m => m.isProcessing).map(m => ({
@@ -435,15 +443,14 @@ export const useGameStore = defineStore('game', {
 
 				this.items.push(newItem)
 
-				const storerData = scenarioData.items.filter((candidate: any) => candidate.type === 'storer' && candidate.usage === itemData.subtype)[0]
-				if (storerData) {
+				for (const storerData of scenarioData.items.filter((candidate: any) => candidate.type === 'storer' && candidate.usage === itemData.subtype)) {
 
 					const newStorage: Storage = {
 
 						id: itemData.id,
 						itemId: itemData.id,
 
-						slots: Number(storerData.slots) || 0,
+						stock: (Number(storerData.slots) || 0) * (Number(itemData.stack) || Infinity),
 						
 						counts: [1, 5, 10],
 						selectedCount: 1,
@@ -496,12 +503,12 @@ export const useGameStore = defineStore('game', {
 						this.manuals.push(newManual)
 					}
 
-					if (recipeData.machines.some((candidate: any) => candidate !== 'manual')) {
+					for (const machineId of recipeData.machines.filter((candidate: any) => candidate !== 'manual')) {
 
-						const machineId = recipeData.machines.find((candidate: any) => candidate !== 'manual')
 						const machineData = scenarioData.items.find((candidate: any) => candidate.id === machineId)
 
-						if (machineData.energy) recipeInputs?.push({ id:'energy', count:(Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1) * machineData.energy })
+						if (machineData.energy && !recipeInputs?.find((candidate: any) => candidate !== 'energy'))
+							recipeInputs?.push({ id:'energy', count:(Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1) * machineData.energy })
 
 						const newProd: Prod = {
 
@@ -529,8 +536,8 @@ export const useGameStore = defineStore('game', {
 
 								const inputData = scenarioData.items.find((candidate: any) => candidate.id === input.id)
 
-								const conveyorData = scenarioData.items.filter((candidate: any) => candidate.type === 'conveyor' && candidate.usage === inputData.subtype)[0]
-								if (conveyorData) {
+								const conveyorDatas = scenarioData.items.filter((candidate: any) => candidate.type === 'conveyor' && candidate.usage === inputData.subtype)
+								if (conveyorDatas.length > 0) {
 
 									for (const output of recipeOutputs) {
 										if (!this.links.some((candidate: any) => candidate.id === `${input.id}_${output.id}`)) {
@@ -541,21 +548,24 @@ export const useGameStore = defineStore('game', {
 												destId: output.id,
 												sourceId: input.id,
 
-												seconds: Number(conveyorData.seconds) || 0,
-												capacity: conveyorData.capacity,
-									
-												counts: [1, 5, 10],
-												selectedCount: 1,
-												
 												max: inputData.stack,
 												count: 0,
 
-												conveyorId: conveyorData.id,
-												assignedCount: 0,
+												conveyances: conveyorDatas.map((conveyorData: any) => ({
+													
+													conveyorId: conveyorData.id,
+													seconds: Number(conveyorData.seconds) || 0,
+													capacity: conveyorData.capacity,
 
-												isProcessing: false,
-												processCount: 0,
-												remainingSeconds: 0,
+													counts: [1, 5, 10],
+													selectedCount: 1,
+
+													assignedCount: 0,
+
+													isProcessing: false,
+													processCount: 0,
+													remainingSeconds: 0,
+												})),
 											}
 
 											this.links.push(newLink)
@@ -611,11 +621,29 @@ export const useGameStore = defineStore('game', {
 						const link = this.links.find(s => s.id === savedLink.id)
 						if (link) {
 							link.count = savedLink.count || 0
-							link.selectedCount = savedLink.selectedCount ?? 1
-							link.assignedCount = savedLink.assignedCount || 0
-							link.isProcessing = savedLink.isProcessing || false
-							link.processCount = savedLink.processCount || 0
-							link.remainingSeconds = savedLink.remainingSeconds || 0
+
+							if (savedLink.conveyances) {
+								savedLink.conveyances.forEach((savedConveyance: any) => {
+									const conveyance = link.conveyances.find(c => c.conveyorId === savedConveyance.conveyorId)
+									if (!conveyance) return
+
+									conveyance.selectedCount = savedConveyance.selectedCount ?? 1
+									conveyance.assignedCount = savedConveyance.assignedCount || 0
+									conveyance.isProcessing = savedConveyance.isProcessing || false
+									conveyance.processCount = savedConveyance.processCount || 0
+									conveyance.remainingSeconds = savedConveyance.remainingSeconds || 0
+								})
+							}
+							else {
+								const conveyance = link.conveyances[0]
+								if (conveyance) {
+									conveyance.selectedCount = savedLink.selectedCount ?? 1
+									conveyance.assignedCount = savedLink.assignedCount || 0
+									conveyance.isProcessing = savedLink.isProcessing || false
+									conveyance.processCount = savedLink.processCount || 0
+									conveyance.remainingSeconds = savedLink.remainingSeconds || 0
+								}
+							}
 						}
 					})
 				}
@@ -712,8 +740,10 @@ export const useGameStore = defineStore('game', {
 					}
 
 					for (const link of this.links) {
-						if (link.isProcessing)
-							nextEventSeconds = Math.min(nextEventSeconds, link.remainingSeconds)
+						for (const conveyance of link.conveyances) {
+							if (conveyance.isProcessing)
+								nextEventSeconds = Math.min(nextEventSeconds, conveyance.remainingSeconds)
+						}
 					}
 
 					for (const prod of this.prods) {
@@ -774,44 +804,47 @@ export const useGameStore = defineStore('game', {
 
 			for (const link of this.links) {
 
-				const wasProcessing = link.isProcessing
+				for (const conveyance of link.conveyances) {
 
-				if (!link.isProcessing) {
+					const wasProcessing = conveyance.isProcessing
 
-					const sourceCount = itemCounts[link.sourceId] ?? 0
+					if (!conveyance.isProcessing) {
 
-					if (link.assignedCount <= 0 || sourceCount <= 0) continue
+						const sourceCount = itemCounts[link.sourceId] ?? 0
 
-					let processCount = Math.min(Math.floor(sourceCount / link.capacity), link.assignedCount)
+						if (conveyance.assignedCount <= 0 || sourceCount <= 0) continue
 
-					if (processCount > 0) {
-						processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
-						if (processCount <= 0 && link.count < link.max) processCount = 1
+						let processCount = Math.min(Math.floor(sourceCount / conveyance.capacity), conveyance.assignedCount)
+
+						if (processCount > 0) {
+							processCount = Math.min(Math.floor((link.max - link.count) / conveyance.capacity), processCount)
+							if (processCount <= 0 && link.count < link.max) processCount = 1
+						}
+
+						if (processCount > 0) {
+
+							itemCounts[link.sourceId] = sourceCount - conveyance.capacity * processCount
+
+							conveyance.isProcessing = true
+							conveyance.processCount = processCount
+							conveyance.remainingSeconds = conveyance.seconds
+						}
+						else {
+
+							conveyance.isProcessing = false
+						}
 					}
 
-					if (processCount > 0) {
+					if (conveyance.isProcessing && (!skipNewlyStartedProcessDecrement || wasProcessing)) {
 
-						itemCounts[link.sourceId] = sourceCount - link.capacity * processCount
+						conveyance.remainingSeconds -= deltaSeconds
+						if (conveyance.remainingSeconds <= 0) {
 
-						link.isProcessing = true
-						link.processCount = processCount
-						link.remainingSeconds = link.seconds
-					}
-					else {
+							link.count += conveyance.capacity * conveyance.processCount
+							if (link.count > link.max) link.count = link.max
 
-						link.isProcessing = false
-					}
-				}
-
-				if (link.isProcessing && (!skipNewlyStartedProcessDecrement || wasProcessing)) {
-
-					link.remainingSeconds -= deltaSeconds
-					if (link.remainingSeconds <= 0) {
-
-						link.count += link.capacity * link.processCount
-						if (link.count > link.max) link.count = link.max
-
-						link.isProcessing = false
+							conveyance.isProcessing = false
+						}
 					}
 				}
 			}
@@ -978,7 +1011,9 @@ export const useGameStore = defineStore('game', {
 			}
 
 			for (const link of this.links) {
-				rates[link.sourceId] = (rates[link.sourceId] ?? 0) - (link.capacity / link.seconds * link.assignedCount)
+				for (const conveyance of link.conveyances) {
+					rates[link.sourceId] = (rates[link.sourceId] ?? 0) - (conveyance.capacity / conveyance.seconds * conveyance.assignedCount)
+				}
 			}
 
 			this.prodRates = rates
@@ -998,7 +1033,7 @@ export const useGameStore = defineStore('game', {
 				const item = this.itemMap[storage.itemId]
 				if (!item) continue
 
-				maxs[storage.itemId] = (maxs[storage.itemId] ?? 0) + storage.slots * storage.assignedCount * (item.stack ?? Infinity)
+				maxs[storage.itemId] = storage.stock * storage.assignedCount
 			}
 
 			this.maxCapacities = maxs
@@ -1019,7 +1054,9 @@ export const useGameStore = defineStore('game', {
 			}
 
 			for (const link of this.links) {
-				counts[link.conveyorId] = (counts[link.conveyorId] ?? 0) - link.assignedCount
+				for (const conveyance of link.conveyances) {
+					counts[conveyance.conveyorId] = (counts[conveyance.conveyorId] ?? 0) - conveyance.assignedCount
+				}
 			}
 
 			for (const storage of this.storages) {
@@ -1107,7 +1144,7 @@ export const useGameStore = defineStore('game', {
 
 				if (!this.unlockedItemIds.includes(link.destId)) requirementsMet = false
 				if (!this.unlockedItemIds.includes(link.sourceId)) requirementsMet = false
-				if (!this.unlockedItemIds.includes(link.conveyorId)) requirementsMet = false
+				if (!link.conveyances.some(c => this.unlockedItemIds.includes(c.conveyorId))) requirementsMet = false
 
 				if (requirementsMet && !unlockedLinkIds.has(link.id)) {
 					unlockedLinkIds.add(link.id)
@@ -1246,37 +1283,37 @@ export const useGameStore = defineStore('game', {
 
 		// Link actions
 
-		canAssignLinkConveyor(link: Link, count: number): number {
+		canAssignLinkConveyor(conveyance: Conveyance, count: number): number {
 
 			if (!Number.isFinite(count) || count < 1) return -1
-			if ((this.availableCounts[link.conveyorId] ?? 0) < count) return -2
+			if ((this.availableCounts[conveyance.conveyorId] ?? 0) < count) return -2
 
 			return 0
 		},
 
-		assignLinkConveyor(link: Link, count: number = 1): void {
+		assignLinkConveyor(conveyance: Conveyance, count: number = 1): void {
 
-			if (this.canAssignLinkConveyor(link, count) !== 0) return
+			if (this.canAssignLinkConveyor(conveyance, count) !== 0) return
 
-			link.assignedCount += count
+			conveyance.assignedCount += count
 
 			this.updateAvailableCounts()
 			this.updateProdRates()
 		},
 
-		canUnassignLinkConveyor(link: Link, count: number = 1): number {
+		canUnassignLinkConveyor(conveyance: Conveyance, count: number = 1): number {
 			
 			if (!Number.isFinite(count) || count < 1) return -1
-			if (link.assignedCount < count) return -2
+			if (conveyance.assignedCount < count) return -2
 
 			return 0
 		},
 
-		unassignLinkConveyor(link: Link, count: number = 1): void {
+		unassignLinkConveyor(conveyance: Conveyance, count: number = 1): void {
 
-			if (this.canUnassignLinkConveyor(link, count) !== 0) return
+			if (this.canUnassignLinkConveyor(conveyance, count) !== 0) return
 
-			link.assignedCount -= count
+			conveyance.assignedCount -= count
 
 			this.updateAvailableCounts()
 			this.updateProdRates()
@@ -1377,7 +1414,7 @@ export const useGameStore = defineStore('game', {
 			if (!item) return -1
 
 			const remainingCapacity = (this.maxCapacities[storage.itemId] ?? 0) -
-				(storage.slots * (item.stack ?? Infinity) * count)
+				(storage.stock * count)
 			if (remainingCapacity < item.count) return -2
 
 			return 0
