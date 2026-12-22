@@ -75,24 +75,32 @@
 		return (output?.count ?? 0) / prod.seconds * prod.selectedCount
 	}
 
+	const getLinkRate = (link: (typeof gameStore.links)[number]): number => {
+
+		return link.conveyances.reduce((rate, conveyance) => {
+
+			return rate + conveyance.capacity / conveyance.seconds * conveyance.assignedCount
+		}, 0)
+	}
+
 </script>
 
 <template>
 
 	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
 
-		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 p-3 flex items-center gap-3">
+		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 py-2 flex items-center gap-3">
 
 			<div class="flex-1 flex items-center gap-1.5">
 				<img :src="appPath(gameStore.itemImgs[item?.id ?? ''] ?? '')" class="size-5" />
 				<span class="text-start truncate">{{ $t(gameStore.itemNames[item?.id ?? ''] ?? '') }}</span>
 			</div>
 
-			<UBadge size="sm" variant="outline" :color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'">
+			<UBadge variant="outline" :color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'">
 				<span :class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }"><small v-if="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0">+</small>{{ gameStore.prodRates[item?.id ?? ''] }} <small>/s</small></span>
 			</UBadge>
 
-			<UBadge size="sm" variant="outline" :color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
+			<UBadge  variant="outline" :color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
 				<span :class="{ 'text-muted':item?.count === 0 }">{{ item?.count }} / {{ gameStore.maxCapacities?.[item?.id ?? ''] ?? 0 }}</span>
 			</UBadge>
 
@@ -112,7 +120,7 @@
 							<span class="text-xs text-start truncate">{{ $t('labels.prods') }}</span>
 						</div>
 
-						<UPopover :content="{ align: 'end' }" :ui="{ content: 'max-w-[calc(100vw-3rem)]' }">
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-factory" class="w-28 justify-between"
@@ -124,7 +132,7 @@
 
 							<template #content>
 								<UCard variant="subtle" :ui="{ body: 'p-3 sm:p-3' }">
-									<div class="space-y-3">
+									<div class="space-y-2">
 										<div v-for="prod in prods" :key="prod.id" class="flex items-center gap-3">
 
 											<div class="flex-1 min-w-0 flex items-center gap-1.5">
@@ -172,17 +180,17 @@
 							<span class="text-xs text-start truncate">{{ $t('labels.storages') }}</span>
 						</div>
 
-						<UPopover>
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
-								icon="i-lucide-package" class="w-28 justify-between"
+								icon="i-lucide-warehouse" class="w-28 justify-between"
 								:color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
 								<span>{{ gameStore.maxCapacities?.[item?.id ?? ''] ?? 0 }}</span>
 							</UButton>
 
 							<template #content>
 								<UCard variant="subtle" :ui="{ body: 'p-3 sm:p-3' }">
-									<div class="space-y-3">
+									<div class="space-y-2">
 										<div v-for="storage in storages" :key="storage.id" class="flex items-center gap-3">
 
 											<div class="flex-1 flex items-center gap-1.5">
@@ -236,38 +244,63 @@
 
 					<h3 class="text-xs italic text-muted">{{ $t('labels.inputs') }}</h3>
 
-					<div v-for="link in inputs" :key="link.id" class="space-y-1">
-						<div v-for="conveyance in link.conveyances" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
+					<div v-for="link in inputs" :key="link.id" class="flex items-center gap-3">
 
-							<div class="flex-1 flex items-center gap-1.5">
-								<img :src="gameStore.itemImgs[link.sourceId]" class="size-5" />
-								<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.sourceId] ?? '') }}</span>
-								<span class="text-xs">({{ formatNumber(link.count) }})</span>
-							</div>
-
-							<UTooltip :text="$t(gameStore.itemNames[conveyance.conveyorId] ?? '')">
-								<UBadge size="sm" variant="outline"
-									:color="(gameStore.availableCounts[conveyance.conveyorId] ?? 0) >= conveyance.selectedCount ? 'success' : 'error'"
-									:avatar="{ src:gameStore.itemImgs[conveyance.conveyorId] }"
-									:label="formatNumber(gameStore.availableCounts[conveyance.conveyorId] ?? 0)" />
-							</UTooltip>
-
-							<div class="flex items-center gap-2 justify-end">
-
-								<UButton :color="gameStore.canUnassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"
-									:disabled="gameStore.canUnassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) !== 0"
-									@click="gameStore.unassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0)" />
-
-								<span v-if="conveyance.assignedCount > 0" class="min-w-6 text-center text-xs">{{ formatNumber(conveyance.assignedCount) }}</span>
-								<span v-else class="min-w-6 text-center text-xs text-muted">{{ formatNumber(conveyance.assignedCount) }}</span>
-
-								<UButton :color="gameStore.canAssignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
-									:disabled="gameStore.canAssignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) !== 0"
-									@click="gameStore.assignLinkConveyor(conveyance, conveyance.selectedCount ?? 0)" />
-
-							</div>
-
+						<div class="flex-1 flex items-center gap-1.5">
+							<img :src="gameStore.itemImgs[link.sourceId]" class="size-5" />
+							<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.sourceId] ?? '') }}</span>
 						</div>
+
+						<span class="text-xs">{{ formatNumber(link.count) }}</span>
+
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
+
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
+								icon="i-lucide-route" class="w-28 justify-between"
+								color="neutral">
+								<span :class="{ 'text-muted':getLinkRate(link) === 0 }">
+									<small v-if="getLinkRate(link) > 0">+</small>{{ getLinkRate(link) }} <small>/s</small>
+								</span>
+							</UButton>
+
+							<template #content>
+								<UCard variant="subtle" :ui="{ body: 'p-3 sm:p-3' }">
+									<div class="space-y-2">
+										<div v-for="conveyance in link.conveyances" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
+
+											<div class="flex-1 flex items-center gap-1.5">
+												<img :src="gameStore.itemImgs[conveyance.conveyorId]" class="size-5" />
+												<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[conveyance.conveyorId] ?? '') }}</span>
+											</div>
+
+											<UTooltip :text="$t(gameStore.itemNames[conveyance.conveyorId] ?? '')">
+												<UBadge size="sm" variant="outline"
+													:color="(gameStore.availableCounts[conveyance.conveyorId] ?? 0) >= conveyance.selectedCount ? 'success' : 'error'"
+													:label="formatNumber(gameStore.availableCounts[conveyance.conveyorId] ?? 0)" />
+											</UTooltip>
+
+											<div class="flex items-center gap-2 justify-end">
+
+												<UButton :color="gameStore.canUnassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"
+													:disabled="gameStore.canUnassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) !== 0"
+													@click="gameStore.unassignLinkConveyor(conveyance, conveyance.selectedCount ?? 0)" />
+
+												<span v-if="conveyance.assignedCount > 0" class="min-w-6 text-center text-xs">{{ formatNumber(conveyance.assignedCount) }}</span>
+												<span v-else class="min-w-6 text-center text-xs text-muted">{{ formatNumber(conveyance.assignedCount) }}</span>
+
+												<UButton :color="gameStore.canAssignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
+													:disabled="gameStore.canAssignLinkConveyor(conveyance, conveyance.selectedCount ?? 0) !== 0"
+													@click="gameStore.assignLinkConveyor(conveyance, conveyance.selectedCount ?? 0)" />
+
+											</div>
+
+										</div>
+									</div>
+								</UCard>
+							</template>
+
+						</UPopover>
+
 					</div>
 
 				</div>
