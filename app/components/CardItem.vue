@@ -74,7 +74,7 @@
 
 	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
 
-		<UButton variant="ghost" color="neutral" trailing-icon="i-lucide-chevron-down" class="p-3 flex items-center gap-3">
+		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 p-3 flex items-center gap-3">
 
 			<div class="flex-1 flex items-center gap-1.5">
 				<img :src="appPath(gameStore.itemImgs[item?.id ?? ''] ?? '')" class="size-5" />
@@ -106,10 +106,12 @@
 								<span class="text-xs text-start truncate">{{ $t('labels.prods') }}</span>
 							</div>
 
-							<UBadge size="sm" variant="outline"
-								:color="(gameStore.availableCounts[prod.machineId] ?? 0) >= prod.selectedCount ? 'success' : 'error'"
-								:avatar="{ src:gameStore.itemImgs[prod.machineId] }"
-								:label="formatNumber(gameStore.availableCounts[prod.machineId] ?? 0)" />
+							<UTooltip :text="$t(gameStore.itemNames[prod.machineId] ?? '')">
+								<UBadge size="sm" variant="outline"
+									:color="(gameStore.availableCounts[prod.machineId] ?? 0) >= prod.selectedCount ? 'success' : 'error'"
+									:avatar="{ src:gameStore.itemImgs[prod.machineId] }"
+									:label="formatNumber(gameStore.availableCounts[prod.machineId] ?? 0)" />
+							</UTooltip>
 
 							<div class="flex items-center gap-2 justify-end">
 
@@ -136,10 +138,12 @@
 								<span class="text-xs text-start truncate">{{ $t('labels.storages') }}</span>
 							</div>
 
-							<UBadge size="sm" variant="outline"
-								:color="(gameStore.availableCounts[storage.storerId] ?? 0) >= storage.selectedCount ? 'success' : 'error'"
-								:avatar="{ src:gameStore.itemImgs[storage.storerId] }"
-								:label="formatNumber(gameStore.availableCounts[storage.storerId] ?? 0)" />
+							<UTooltip :text="$t(gameStore.itemNames[storage.storerId] ?? '')">
+								<UBadge size="sm" variant="outline"
+									:color="(gameStore.availableCounts[storage.storerId] ?? 0) >= storage.selectedCount ? 'success' : 'error'"
+									:avatar="{ src:gameStore.itemImgs[storage.storerId] }"
+									:label="formatNumber(gameStore.availableCounts[storage.storerId] ?? 0)" />									
+							</UTooltip>
 
 							<div class="flex items-center gap-2 justify-end">
 
@@ -180,10 +184,12 @@
 								<span class="text-xs">({{ formatNumber(link.count) }})</span>
 							</div>
 
-							<UBadge size="sm" variant="outline"
-								:color="(gameStore.availableCounts[link.conveyorId] ?? 0) >= link.selectedCount ? 'success' : 'error'"
-								:avatar="{ src:gameStore.itemImgs[link.conveyorId] }"
-								:label="formatNumber(gameStore.availableCounts[link.conveyorId] ?? 0)" />
+							<UTooltip :text="$t(gameStore.itemNames[link.conveyorId] ?? '')">
+								<UBadge size="sm" variant="outline"
+									:color="(gameStore.availableCounts[link.conveyorId] ?? 0) >= link.selectedCount ? 'success' : 'error'"
+									:avatar="{ src:gameStore.itemImgs[link.conveyorId] }"
+									:label="formatNumber(gameStore.availableCounts[link.conveyorId] ?? 0)" />
+							</UTooltip>
 
 							<div class="flex items-center gap-2 justify-end">
 
@@ -223,11 +229,13 @@
 								<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.destId] ?? '') }}</span>
 							</div>
 
-							<UBadge size="sm" variant="outline"
-								:color="(gameStore.availableCounts[link.conveyorId] ?? 0) >= link.selectedCount ? 'success' : 'error'"
-								:avatar="{ src:gameStore.itemImgs[link.conveyorId] }"
-								:label="formatNumber(gameStore.availableCounts[link.conveyorId] ?? 0)" />
-
+							<UTooltip :text="$t(gameStore.itemNames[link.conveyorId] ?? '')">
+								<UBadge size="sm" variant="outline"
+									:color="(gameStore.availableCounts[link.conveyorId] ?? 0) >= link.selectedCount ? 'success' : 'error'"
+									:avatar="{ src:gameStore.itemImgs[link.conveyorId] }"
+									:label="formatNumber(gameStore.availableCounts[link.conveyorId] ?? 0)" />
+							</UTooltip>
+							
 							<div class="flex items-center gap-2 justify-end">
 
 								<UButton :color="gameStore.canUnassignLinkConveyor(link, link.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"

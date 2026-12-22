@@ -58,11 +58,13 @@
 
 				<div class="flex items-end gap-3">
 
-					<div class="flex-1 flex flex-wrap items-center gap-1">
-						<UBadge v-for="input in manual.inputs" :key="input.id" size="sm" variant="outline"
-							:color="(gameStore.itemMap[input.id]?.count ?? 0) >= input.count * manual.selectedCount ? 'success' : 'error'"
-							:avatar="{ src:gameStore.itemImgs[input.id] }"
-							:label="formatNumber(input.count * manual.selectedCount)" />
+					<div class="flex-1 grid grid-cols-3 gap-1">
+						<UTooltip v-for="input in manual.inputs" :key="input.id" :text="$t(gameStore.itemNames[input.id] ?? '')">
+							<UBadge size="sm" variant="outline"
+								:color="(gameStore.itemMap[input.id]?.count ?? 0) >= input.count * manual.selectedCount ? 'success' : 'error'"
+								:avatar="{ src:gameStore.itemImgs[input.id] }"
+								:label="formatNumber(input.count * manual.selectedCount)" />
+						</UTooltip>
 					</div>
 
 					<UPopover v-model:open="countPopoverOpen[manual.id]">

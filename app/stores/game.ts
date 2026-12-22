@@ -501,6 +501,8 @@ export const useGameStore = defineStore('game', {
 						const machineId = recipeData.machines.find((candidate: any) => candidate !== 'manual')
 						const machineData = scenarioData.items.find((candidate: any) => candidate.id === machineId)
 
+						if (machineData.energy) recipeInputs?.push({ id:'energy', count:(Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1) * machineData.energy })
+
 						const newProd: Prod = {
 
 							id: recipeData.id,
@@ -531,31 +533,33 @@ export const useGameStore = defineStore('game', {
 								if (conveyorData) {
 
 									for (const output of recipeOutputs) {
-
-										const newLink: Link = {
-
-											id: `${input.id}_${output.id}`,
-											destId: output.id,
-											sourceId: input.id,
-
-											seconds: Number(conveyorData.seconds) || 0,
-											capacity: conveyorData.capacity,
-								
-											counts: [1, 5, 10],
-											selectedCount: 1,
+										if (!this.links.some((candidate: any) => candidate.id === `${input.id}_${output.id}`)) {
 											
-											max: inputData.stack,
-											count: 0,
+											const newLink: Link = {
 
-											conveyorId: conveyorData.id,
-											assignedCount: 0,
+												id: `${input.id}_${output.id}`,
+												destId: output.id,
+												sourceId: input.id,
 
-											isProcessing: false,
-											processCount: 0,
-											remainingSeconds: 0,
+												seconds: Number(conveyorData.seconds) || 0,
+												capacity: conveyorData.capacity,
+									
+												counts: [1, 5, 10],
+												selectedCount: 1,
+												
+												max: inputData.stack,
+												count: 0,
+
+												conveyorId: conveyorData.id,
+												assignedCount: 0,
+
+												isProcessing: false,
+												processCount: 0,
+												remainingSeconds: 0,
+											}
+
+											this.links.push(newLink)
 										}
-
-										this.links.push(newLink)
 									}
 								}
 							}

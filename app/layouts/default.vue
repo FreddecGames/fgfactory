@@ -355,7 +355,7 @@
 	<UContainer v-else :ui="{ base:'px-0 sm:px-0 lg:px-0' }" class="h-dvh max-w-none select-none overflow-hidden flex flex-col">
 
 		<!-- Header -->
-		<UHeader :toggle="false" :ui="{ container:'max-w-3xl mx-auto px-3'}">
+		<UHeader :toggle="false" :ui="{ container:'max-w-3xl mx-auto px-3 sm:px-3 lg:px-3'}">
 
 			<template #title>
 				<h1 class="text-lg font-bold flex items-center gap-2">
