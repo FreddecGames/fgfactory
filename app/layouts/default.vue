@@ -352,10 +352,10 @@
 	</div>
 
 	<!-- Main Screen -->
-	<UContainer v-else :ui="{ base:'px-0 sm:px-0 lg:px-0' }" class="h-dvh max-w-3xl select-none overflow-hidden flex flex-col">
+	<UContainer v-else :ui="{ base:'px-0 sm:px-0 lg:px-0' }" class="h-dvh max-w-none select-none overflow-hidden flex flex-col">
 
 		<!-- Header -->
-		<UHeader :toggle="false" :ui="{ container:'px-3'}">
+		<UHeader :toggle="false" :ui="{ container:'max-w-3xl mx-auto px-3'}">
 
 			<template #title>
 				<h1 class="text-lg font-bold flex items-center gap-2">
@@ -388,12 +388,12 @@
 		</UHeader>
 
 		<!-- Page -->
-		<main class="flex-1 overflow-y-auto px-3 py-3 space-y-6">
+		<main class="flex-1 w-full max-w-3xl mx-auto overflow-y-auto px-3 mt-3 space-y-6">
 			<slot />
 		</main>
 
 		<!-- Footer -->
-		<UFooter :ui="{ container:'px-3 py-0 lg:py-0 lg:flex lg:items-center lg:justify-between lg:gap-x-3' }">
+		<UFooter :ui="{ container:'w-full max-w-3xl mx-auto px-3 sm:px-0 lg:px-0 py-0 lg:py-3 lg:flex lg:items-center lg:justify-between lg:gap-x-3', right:'lg:flex-none', center:'lg:flex-1', left:'lg:flex-none' }">
 			<UTabs :model-value="gameStore.selectedTab" :items="tabs" @update:model-value="selectTab"
 				:ui="{ list:'p-0 justify-around w-full', indicator:'inset-y-0', trigger:'flex-1 flex-col gap-1', label:'text-[10px]/3' }"
 				class="w-full gap-0" />
