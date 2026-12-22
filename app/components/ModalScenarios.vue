@@ -1,8 +1,11 @@
 <script setup lang="ts">
+	
+	const { formatTime } = useFormatTime()
 
 	import { useGameStore } from '~/stores/game'
 
 	const gameStore = useGameStore()
+	const baseURL = useRuntimeConfig().app.baseURL
 
 </script>
 
@@ -29,8 +32,6 @@
 			<!-- Current scenario -->
 			<div class="space-y-2">
 
-				<h4 class="text-xs font-semibold text-neutral-400">{{ $t('scenarios.current') }}</h4>
-
 				<div class="space-y-0 text-center">
 					<div class="text-lg font-bold text-primary">{{ $t('scenario_' + gameStore.currentScenarioId) }}</div>
 					<div class="text-sm font-bold font-mono">{{ formatTime(gameStore.totalPlayTime) }}</div>
@@ -43,13 +44,13 @@
 						<UButton color="error" variant="subtle" icon="i-lucide-rotate-ccw" block size="sm" :label="$t('scenarios.reset')" />
 
 						<template #content>
-							<UCard :ui="{ 'body': 'p-2 sm:p-2' }">
-								<div class="flex flex-col items-center gap-2">
+							<UCard :ui="{ 'body': 'p-3 sm:p-3' }">
+								<div class="flex flex-col items-center gap-3">
 
 									<span class="w-48 text-center text-xs font-semibold text-error">{{ $t('scenarios.reset_confirm') }}</span>
 
 									<UButton color="error" variant="subtle" size="sm"
-										@click="gameStore.resetCurrentScenario()">
+										@click="gameStore.resetCurrentScenario(baseURL)">
 										{{ $t('scenarios.confirm') }}
 									</UButton>
 
@@ -81,7 +82,7 @@
 					<UButton v-for="scenario in gameStore.scenarios" :key="scenario.id" block size="sm"
 						variant="subtle" :color="gameStore.currentScenarioId !== scenario.id ? 'primary' : 'neutral'"
 						:disabled="gameStore.currentScenarioId === scenario.id"
-						@click="gameStore.switchScenario(scenario.id)">
+						@click="gameStore.switchScenario(scenario.id, baseURL)">
 						<span>{{ $t('scenario_' + scenario.id) }}</span>
 					</UButton>
 

@@ -1,7 +1,5 @@
 export default defineNuxtConfig({
 
-	modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/ui' , 'nuxt-gtag'],
-
 	compatibilityDate: '2025-07-15',
 
 	devtools: { enabled: false },
@@ -26,14 +24,12 @@ export default defineNuxtConfig({
 		}
 	},
 
+	modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/ui'],
+
 	i18n: {
 		locales: [
 			{ code: 'en', file: 'en.json' }
 		],
 		defaultLocale: 'en'
-	},
-
-	gtag: {
-		id: 'G-PW9VS80VPN'
 	}
 })

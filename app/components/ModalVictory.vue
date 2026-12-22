@@ -3,6 +3,8 @@
 	import { useGameStore } from '~/stores/game'
 
 	const gameStore = useGameStore()
+	
+	const { formatTime } = useFormatTime()
 
 </script>
 

@@ -3,6 +3,8 @@
 	import { useGameStore } from '~/stores/game'
 
 	const gameStore = useGameStore()
+	
+	const baseURL = useRuntimeConfig().app.baseURL
 
 	const { locales, localeProperties, setLocale } = useI18n()
 
@@ -31,7 +33,7 @@
 
     async function importData() {
 
-        const success = await gameStore.importLocalData(importInput.value)
+        const success = await gameStore.importData(importInput.value, baseURL)
         
         if (success) {
 
@@ -85,17 +87,6 @@
 
 			</div>
 
-			<!-- Options -->
-			<div class="space-y-2">
-
-				<h4 class="text-xs font-semibold text-neutral-400">{{ $t('options.options') }}</h4>
-
-				<UInput v-model="gameStore.customGameName" block size="sm"
-					:placeholder="$t('options.game_name_placeholder')"
-					class="w-full" />
-
-			</div>
-
 			<!-- Local Data -->
 			<div class="space-y-2">
 
@@ -111,13 +102,13 @@
 						</UButton>
 
 						<template #content>
-							<UCard :ui="{ 'body': 'p-2 sm:p-2' }">
-								<div class="flex flex-col items-center gap-2">
+							<UCard :ui="{ 'body': 'p-3 sm:p-3' }">
+								<div class="flex flex-col items-center gap-3">
 
 									<span class="w-48 text-center text-xs font-semibold text-error">{{ $t('options.wipe_confirm') }}</span>
 
 									<UButton color="error" variant="subtle" size="sm"
-										@click="() => { gameStore.wipeLocalData(); gameStore.isOptionsModalOpen = false; }">
+										@click="() => { gameStore.wipeData(baseURL); gameStore.isOptionsModalOpen = false; }">
 										{{ $t('options.confirm') }}
 									</UButton>
 

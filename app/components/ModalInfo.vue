@@ -26,7 +26,7 @@
 		<!-- Modal Body -->
 		<template #body>
 
-			<UAlert variant="subtle" color="error" class="text-center" icon="i-lucide-triangle-exclamation-point"
+			<UAlert variant="subtle" color="error" class="text-center" icon="i-lucide-circle-exclamation-point"
 				:description="$t('info.warning')" />
 			
 			<div class="space-y-2">

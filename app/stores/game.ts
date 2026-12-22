@@ -1,5 +1,3 @@
-// ./app/stores/game.ts
-
 import { defineStore } from 'pinia'
 
 export const GAME_TICK_SECONDS = 0.05
@@ -18,33 +16,46 @@ interface Victory {
 	totalPlayTime: number
 }
 
+interface Tab {
+
+	id: string
+	icon: string
+}
+
 interface Item {
 
 	id: string
+
+	tab: string
 	type: string
-	reqs?: { id: string, count: number }[]
 	group: string
-	stack: number
-	count: number
+
+	reqs?: { id: string, count: number }[]
+	stack?: number
 	costs?: { id: string, count: number }[]
-	prodCounts: number[]
-	prodSelectedCount: number
-	linkCounts: number[]
-	linkSelectedCount: number
-	manualCounts: number[]
-	manualSelectedCount: number
-	storageCounts: number[]
-	storageSelectedCount: number
+	slots?: number
+	speed?: number
+	energy?: number
+	seconds?: number
+	capacity?: number
+
+	count: number
 }
 
 interface Prod {
 
 	id: string
+
 	inputs?: { id: string, count: number }[]
 	outputs: { id: string, count: number }[]
-	machineId: string
 	seconds: number
+	
+	counts: number[]
+	selectedCount: number
+
+	machineId: string
 	assignedCount: number
+
 	isProcessing: boolean
 	processCount: number
 	remainingSeconds: number
@@ -53,26 +64,36 @@ interface Prod {
 interface Link {
 
 	id: string
-	sourceId: string
 	destId: string
-	prodId: string
-	conveyorId: string
+	sourceId: string
+
 	capacity: number
 	seconds: number
+
+	counts: number[]
+	selectedCount: number
+
+	max: number
+	count: number
+	conveyorId: string
 	assignedCount: number
+
 	isProcessing: boolean
 	processCount: number
 	remainingSeconds: number
-	max: number
-	count: number
 }
 
 interface Manual {
 
 	id: string
+
 	inputs?: { id: string, count: number }[]
 	outputs: { id: string, count: number }[]
 	seconds: number
+
+	counts: number[]
+	selectedCount: number
+
 	isProcessing: boolean
 	processCount: number
 	remainingSeconds: number
@@ -81,8 +102,13 @@ interface Manual {
 interface Storage {
 
 	id: string
-	slots: number
 	itemId: string
+
+	slots: number
+
+	counts: number[]
+	selectedCount: number
+
 	storerId: string
 	assignedCount: number
 }
@@ -96,30 +122,32 @@ export const useGameStore = defineStore('game', {
 		isVictoryModalOpen: false,
 		isScenariosModalOpen: false,
 
-		lastSaveDate: 0,
-		saveIntervalId: null as ReturnType<typeof setInterval> | null,
-		
-		customGameName : null as string | null,
-
-		victories: [] as Victory[],
-
-		hasWon: false,
 		isPaused: false,
 		isRefreshing: false,
-		totalPlayTime: 0,
-		currentScenarioId: AVAILABLE_SCENARIOS[0]?.id as string | null,
 		isOfflineProgressing: false,
+		
+		lastSaveDate: 0,
+		saveIntervalId: null as ReturnType<typeof setInterval> | null,
+
+		currentScenarioId: AVAILABLE_SCENARIOS[0]?.id as string,
+
+		hasWon: false,
+		totalPlayTime: 0,
 
 		winConditions: null as Record<string, number> | null,
 
+		tabs: [] as Tab[],
 		items: [] as Item[],
 		prods: [] as Prod[],
 		links: [] as Link[],
 		manuals: [] as Manual[],
 		storages: [] as Storage[],
+		victories: [] as Victory[],
+
+		selectedTab: undefined as string | undefined,
 
 		itemMap: {} as Record<string, Item>,
-		linkMap: {} as Record<string, Item>,
+		linkMap: {} as Record<string, Link>,
 
 		prodRates: {} as Record<string, number>,
 		maxCapacities: {} as Record<string, number>,
@@ -130,14 +158,6 @@ export const useGameStore = defineStore('game', {
 		unlockedLinkIds: [] as string[],
 		unlockedManualIds: [] as string[],
 		unlockedStorageIds: [] as string[],
-
-		// Displaying
-		
-		selectedItem: null as Item | null,
-
-		menuMissionOpen: false,
-		menuItemOpen: false,
-		menuMachineOpen: false,
 	}),
 
 	getters: {
@@ -149,7 +169,7 @@ export const useGameStore = defineStore('game', {
 			const imgs: Record<string, string> = {}
 
 			for (const item of state.items)
-				imgs[item.id] = `/fgfactory/scenarios/${state.currentScenarioId}/img/${item.id}.png`
+				imgs[item.id] = `scenarios/${state.currentScenarioId}/img/${item.id}.png`
 
 			return imgs
 		},
@@ -198,38 +218,23 @@ export const useGameStore = defineStore('game', {
 		getEncryptedData(): string {
 			const localData = {
 
+				isPaused: this.isPaused,
+
 				lastSaveDate: this.lastSaveDate,
 
-				customGameName: this.customGameName,
-
-				victories: this.victories.map(v => ({
-					date: v.date,
-					scenarioId: v.scenarioId,
-					totalPlayTime: v.totalPlayTime,
-				})),
+				currentScenarioId: this.currentScenarioId,
 
 				hasWon: this.hasWon,
-				isPaused: this.isPaused,
 				totalPlayTime: this.totalPlayTime,
-				currentScenarioId: this.currentScenarioId,
 
 				items: this.items.filter(i => this.unlockedItemIds.includes(i.id)).map(i => ({
 					id: i.id,
 					count: i.count,
-					prodSelectedCount: i.prodSelectedCount,
-					linkSelectedCount: i.linkSelectedCount,
-					manualSelectedCount: i.manualSelectedCount,
-					storageSelectedCount: i.storageSelectedCount,
-				})),
-
-				manuals: this.manuals.filter(m => m.isProcessing).map(m => ({
-					id: m.id, 
-					processCount: m.processCount || 0,
-					remainingSeconds: m.remainingSeconds || 0,
 				})),
 
 				prods: this.prods.filter(p => p.assignedCount > 0).map(p => ({
-					id: p.id, 
+					id: p.id,
+					selectedCount: p.selectedCount || 0,
 					assignedCount: p.assignedCount || 0,
 					isProcessing: p.isProcessing,
 					processCount: p.processCount || 0,
@@ -239,20 +244,32 @@ export const useGameStore = defineStore('game', {
 				links: this.links.filter(l => l.assignedCount > 0).map(l => ({
 					id: l.id,
 					count: l.count,
+					selectedCount: l.selectedCount || 0,
 					assignedCount: l.assignedCount || 0,
 					isProcessing: l.isProcessing,
 					processCount: l.processCount || 0,
 					remainingSeconds: l.remainingSeconds || 0,
 				})),
 
+				manuals: this.manuals.filter(m => m.isProcessing).map(m => ({
+					id: m.id, 
+					processCount: m.processCount || 0,
+					remainingSeconds: m.remainingSeconds || 0,
+				})),
+
 				storages: this.storages.filter(s => s.assignedCount > 0).map(s => ({
 					id: s.id, 
+					selectedCount: s.selectedCount || 0,
 					assignedCount: s.assignedCount || 0,
 				})),
 
-				unlockedItemIds: this.unlockedItemIds,
+				victories: this.victories.map(v => ({
+					date: v.date,
+					scenarioId: v.scenarioId,
+					totalPlayTime: v.totalPlayTime,
+				})),
 
-				selectedItemId: this.selectedItem?.id,
+				unlockedItemIds: this.unlockedItemIds,
 			}
 
 			return this.encryptData(localData)
@@ -288,24 +305,24 @@ export const useGameStore = defineStore('game', {
 			}
 		},
 
-		wipeLocalData() {
+		wipeData(baseURL: string) {
 
 			if (!import.meta.client) return
 
 			this.isRefreshing = true
-			this.stopAutoSave()
 
 			localStorage.removeItem(LOCAL_DATA_NAME)
 
-			window.location.assign('/fgfactory/')
+			window.location.assign(withAppBase(baseURL, '/'))
 		},
 		
-		resetLocalData() {
+		resetData() {
+
+			this.isPaused = false
 
 			this.lastSaveDate = 0
 			
 			this.hasWon = false
-			this.isPaused = false
 			this.totalPlayTime = 0
 
 			this.items = []
@@ -323,7 +340,7 @@ export const useGameStore = defineStore('game', {
 			this.checkForNewUnlocks()
 		},
 
-		async importLocalData(data: string): Promise<boolean> {
+		async importData(data: string, baseURL: string): Promise<boolean> {
 
 			if (!data || data.trim() === '') return false
 			if (!import.meta.client) return false
@@ -333,12 +350,12 @@ export const useGameStore = defineStore('game', {
 
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/fgfactory/')
+			window.location.assign(withAppBase(baseURL, '/'))
 
 			return true
 		},
 
-		async loadLocalData() {
+		async loadData(baseURL: string) {
 
 			if (!import.meta.client) return
 
@@ -352,21 +369,38 @@ export const useGameStore = defineStore('game', {
 				this.currentScenarioId = decryptedLocalData.currentScenarioId
 
 			if (!AVAILABLE_SCENARIOS.some(s => s.id === this.currentScenarioId))
-				this.currentScenarioId = AVAILABLE_SCENARIOS[0]?.id ?? null
+				this.currentScenarioId = AVAILABLE_SCENARIOS[0]?.id as string
 			
-			const scenarioResponse = await fetch(`/fgfactory/scenarios/${this.currentScenarioId}/data.json`)
+			const scenarioResponse = await fetch(withAppBase(baseURL, `/scenarios/${this.currentScenarioId}/data.json`))
 			if (!scenarioResponse.ok)
 				throw new Error(`Failed to load scenario data: ${scenarioResponse.status} ${scenarioResponse.statusText}`)
 
 			const scenarioData = await scenarioResponse.json()
-			if (!scenarioData || !Array.isArray(scenarioData.items) || !Array.isArray(scenarioData.recipes))
+			if (!scenarioData)
 				throw new Error(`Invalid scenario data: ${this.currentScenarioId}`)
-
+			
 			// Win conditions
 
 			this.winConditions = scenarioData && scenarioData.winConditions ? scenarioData.winConditions : null	
+
+			// Tabs
+
+			this.tabs = []
+
+			scenarioData.tabs.forEach((tabData: any) => {
+
+				const newTab: Tab = {
+					
+					id: tabData.id,
+					icon: tabData.icon,
+				}
+
+				this.tabs.push(newTab)
+			})
 			
-			// Items
+			this.selectedTab = this.tabs[0]?.id
+
+			// Items & Storages
 
 			this.items = []
 			this.storages = []
@@ -382,74 +416,78 @@ export const useGameStore = defineStore('game', {
 					: undefined
 
 				const newItem: Item = {
-
+					
 					id: itemData.id,
+					tab: itemData.tab,
 					type: itemData.type,
-					reqs: itemReqs,
 					group: itemData.group,
-					stack: itemData.stack || Infinity,
-					count: itemData.initialCount || 0,
+
+					reqs: itemReqs,
+					stack: Number(itemData.stack) || Infinity,
 					costs: itemCosts,
-					prodCounts: [1, 5, 10],
-					prodSelectedCount: 1,
-					linkCounts: [1, 5, 10],
-					linkSelectedCount: 1,
-					manualCounts: [1, 5, 10],
-					manualSelectedCount: 1,
-					storageCounts: [1, 5, 10],
-					storageSelectedCount: 1,
+					speed: Number(itemData.speed) || 0,
+					energy: Number(itemData.energy) || 0,
+					seconds: Number(itemData.seconds) || 0,
+					capacity: Number(itemData.capacity) || 0,
+
+					count: Number(itemData.initialCount) || 0,
 				}
 
 				this.items.push(newItem)
 
-				if (itemData.storers && itemData.storers.length > 0) {
-					itemData.storers.forEach((storerId: string) => {
+				const storerData = scenarioData.items.filter((candidate: any) => candidate.type === 'storer' && candidate.usage === itemData.subtype)[0]
+				if (storerData) {
 
-						const storerData = scenarioData.items.find(candidate => candidate.id === storerId)
+					const newStorage: Storage = {
 
-						const newStorage: Storage = {
+						id: itemData.id,
+						itemId: itemData.id,
 
-							id: `${itemData.id}_${storerId}`,
-							slots: Number(storerData.slots) || 0,
-							itemId: itemData.id,
-							storerId: storerId,
-							assignedCount: 0,
-						}
+						slots: Number(storerData.slots) || 0,
+						
+						counts: [1, 5, 10],
+						selectedCount: 1,
 
-						this.storages.push(newStorage)
-					})
+						storerId: storerData.id,
+						assignedCount: 0,
+					}
+
+					this.storages.push(newStorage)
 				}
 			})
 
 			this.itemMap = {}
 			this.items.forEach(item => { this.itemMap[item.id] = item })
 
-			this.selectedItem = this.items[0] ?? null
-
-			// Recipes
+			// Prods & Links & Manuals
 
 			this.prods = []
 			this.links = []
 			this.manuals = []
 
 			scenarioData.recipes.forEach((recipeData: any) => {
-				recipeData.machines.forEach((machineId: string) => {
 
-					if (machineId === 'manual') {
+				const recipeOutputs = Object.entries(recipeData.outputs).map(([id, count]) => ({ id, count: Number(count) }))
 
-						const manualOutputs = Object.entries(recipeData.outputs).map(([id, count]) =>
-							({ id, count: Number(count) }))
+				const recipeInputs = recipeData.inputs
+					? Object.entries(recipeData.inputs).map(([id, count]) => ({ id, count: Number(count) }))
+					: undefined
 
-						let manualInputs: { id: string, count: number }[] | undefined = undefined
-						if (recipeData.inputs) manualInputs = Object.entries(recipeData.inputs).map(([id, count]) =>
-							({ id, count: Number(count) }))
+				if (recipeData.machines && recipeData.machines.length > 0) {
+
+					if (recipeData.machines.includes('manual')) {
 
 						const newManual: Manual = {
 
 							id: `${recipeData.id}_manual`,
-							inputs: manualInputs,
-							outputs: manualOutputs,
+
+							inputs: recipeInputs,
+							outputs: recipeOutputs,
 							seconds: Number(recipeData.seconds) || 0,
+														
+							counts: [1, 5, 10],
+							selectedCount: 1,
+
 							isProcessing: false,
 							processCount: 0,
 							remainingSeconds: 0,
@@ -457,34 +495,26 @@ export const useGameStore = defineStore('game', {
 
 						this.manuals.push(newManual)
 					}
-					else {
 
+					if (recipeData.machines.some((candidate: any) => candidate !== 'manual')) {
+
+						const machineId = recipeData.machines.find((candidate: any) => candidate !== 'manual')
 						const machineData = scenarioData.items.find((candidate: any) => candidate.id === machineId)
-
-						const coeff = Number(machineData.coeff) || 1
-						const seconds = Number(recipeData.seconds) || 0
-
-						const prodOutputs = Object.entries(recipeData.outputs).map(([id, count]) =>
-							({ id, count: Number(count) }))
-
-						const prodInputs = [
-							...(recipeData.inputs
-								? Object.entries(recipeData.inputs).map(([id, count]) =>
-									({ id, count: Number(count) }))
-								: []),
-							...(machineData.energy
-								? Object.entries(machineData.energy).map(([id, count]) => ({ id, count: Number(count) }))
-								: []),
-						]
 
 						const newProd: Prod = {
 
-							id: `${recipeData.id}_${machineId}`,
-							inputs: prodInputs.length > 0 ? prodInputs : undefined,
-							outputs: prodOutputs,
+							id: recipeData.id,
+
+							inputs: recipeInputs,
+							outputs: recipeOutputs,
+							seconds: (Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1),
+							
+							counts: [1, 5, 10],
+							selectedCount: 1,
+
 							machineId: machineId,
-							seconds: seconds / coeff,
 							assignedCount: 0,
+
 							isProcessing: false,
 							processCount: 0,
 							remainingSeconds: 0,
@@ -492,46 +522,50 @@ export const useGameStore = defineStore('game', {
 
 						this.prods.push(newProd)
 
-						if (prodInputs.length > 0) {
-							for (const input of prodInputs) {
+						if (recipeInputs) {
+							for (const input of recipeInputs) {
 
 								const inputData = scenarioData.items.find((candidate: any) => candidate.id === input.id)
-								if (inputData.conveyors && inputData.conveyors.length > 0) {
-									inputData.conveyors.forEach((conveyorId: string) => {
 
-										const conveyorData = scenarioData.items.find(candidate => candidate.id === conveyorId)
+								const conveyorData = scenarioData.items.filter((candidate: any) => candidate.type === 'conveyor' && candidate.usage === inputData.subtype)[0]
+								if (conveyorData) {
 
-										for (const output of prodOutputs) {
+									for (const output of recipeOutputs) {
 
-											const newLink: Link = {
+										const newLink: Link = {
 
-												id: `${input.id}_${newProd.id}`,
-												sourceId: input.id,
-												destId: output.id,
-												prodId: newProd.id,
-												conveyorId: conveyorId,
-												capacity: conveyorData.capacity,
-												seconds: Number(conveyorData.seconds) || 0,
-												assignedCount: 0,
-												isProcessing: false,
-												processCount: 0,
-												remainingSeconds: 0,
-												max: inputData.stack,
-												count: 0,
-											}
+											id: `${input.id}_${output.id}`,
+											destId: output.id,
+											sourceId: input.id,
 
-											this.links.push(newLink)
+											seconds: Number(conveyorData.seconds) || 0,
+											capacity: conveyorData.capacity,
+								
+											counts: [1, 5, 10],
+											selectedCount: 1,
+											
+											max: inputData.stack,
+											count: 0,
+
+											conveyorId: conveyorData.id,
+											assignedCount: 0,
+
+											isProcessing: false,
+											processCount: 0,
+											remainingSeconds: 0,
 										}
-									})
+
+										this.links.push(newLink)
+									}
 								}
 							}
 						}
 					}
-				})
+				}
 			})
 
 			this.linkMap = {}
-			this.links.forEach(link => { this.linkMap[link.id] = link })
+			this.links.forEach(link => { this.linkMap[link.id] = link })			
 
 			// Saved data
 
@@ -539,23 +573,11 @@ export const useGameStore = defineStore('game', {
 				
 				console.log(decryptedLocalData)
 
+				if (decryptedLocalData.isPaused !== undefined) this.isPaused = decryptedLocalData.isPaused
+
 				if (decryptedLocalData.lastSaveDate !== undefined) this.lastSaveDate = decryptedLocalData.lastSaveDate
-				if (decryptedLocalData.customGameName !== undefined) this.customGameName = decryptedLocalData.customGameName
-
-				this.victories = []
-
-				if (decryptedLocalData.victories && decryptedLocalData.victories.length > 0) {
-					decryptedLocalData.victories.forEach((victory: any) => {
-						this.victories.push({
-							date: victory.date,
-							scenarioId: victory.scenarioId,
-							totalPlayTime: victory.totalPlayTime,
-						})
-					})
-				}
 
 				if (decryptedLocalData.hasWon !== undefined) this.hasWon = decryptedLocalData.hasWon
-				if (decryptedLocalData.isPaused !== undefined) this.isPaused = decryptedLocalData.isPaused
 				if (decryptedLocalData.totalPlayTime !== undefined) this.totalPlayTime = decryptedLocalData.totalPlayTime
 
 				if (decryptedLocalData.items) {
@@ -563,10 +585,6 @@ export const useGameStore = defineStore('game', {
 						const item = this.items.find(i => i.id === savedItem.id)
 						if (item) {
 							item.count = savedItem.count >= item.count ? savedItem.count : item.count
-							item.prodSelectedCount = savedItem.prodSelectedCount ?? 1
-							item.linkSelectedCount = savedItem.linkSelectedCount ?? 1
-							item.manualSelectedCount = savedItem.manualSelectedCount ?? 1
-							item.storageSelectedCount = savedItem.storageSelectedCount ?? 1
 						}
 					})
 				}
@@ -574,7 +592,8 @@ export const useGameStore = defineStore('game', {
 				if (decryptedLocalData.prods) {
 					decryptedLocalData.prods.forEach((savedProd: any) => {
 						const prod = this.prods.find(s => s.id === savedProd.id)
-						if (prod) {							
+						if (prod) {
+							prod.selectedCount = savedProd.selectedCount ?? 1
 							prod.assignedCount = savedProd.assignedCount || 0
 							prod.isProcessing = savedProd.isProcessing || false
 							prod.processCount = savedProd.processCount || 0
@@ -588,6 +607,7 @@ export const useGameStore = defineStore('game', {
 						const link = this.links.find(s => s.id === savedLink.id)
 						if (link) {
 							link.count = savedLink.count || 0
+							link.selectedCount = savedLink.selectedCount ?? 1
 							link.assignedCount = savedLink.assignedCount || 0
 							link.isProcessing = savedLink.isProcessing || false
 							link.processCount = savedLink.processCount || 0
@@ -599,7 +619,8 @@ export const useGameStore = defineStore('game', {
 				if (decryptedLocalData.manuals) {
 					decryptedLocalData.manuals.forEach((savedManual: any) => {
 						const manual = this.manuals.find(s => s.id === savedManual.id)
-						if (manual) {							
+						if (manual) {
+							manual.selectedCount = savedManual.selectedCount ?? 1
 							manual.isProcessing = true
 							manual.processCount = savedManual.processCount || 0
 							manual.remainingSeconds = savedManual.remainingSeconds || 0
@@ -611,8 +632,21 @@ export const useGameStore = defineStore('game', {
 					decryptedLocalData.storages.forEach((savedStorage: any) => {
 						const storage = this.storages.find(s => s.id === savedStorage.id)
 						if (storage) {
+							storage.selectedCount = savedStorage.selectedCount ?? 1
 							storage.assignedCount = savedStorage.assignedCount ?? 0
 						}
+					})
+				}
+
+				this.victories = []
+
+				if (decryptedLocalData.victories && decryptedLocalData.victories.length > 0) {
+					decryptedLocalData.victories.forEach((victory: any) => {
+						this.victories.push({
+							date: victory.date,
+							scenarioId: victory.scenarioId,
+							totalPlayTime: victory.totalPlayTime,
+						})
 					})
 				}
 
@@ -624,26 +658,6 @@ export const useGameStore = defineStore('game', {
 				if (Array.isArray(decryptedLocalData.unlockedItemIds)) {
 					this.unlockedItemIds = decryptedLocalData.unlockedItemIds.filter((id: unknown): id is string =>
 						typeof id === 'string' && Boolean(this.itemMap[id]))
-				}
-				if (Array.isArray(decryptedLocalData.unlockedProdIds)) {
-					this.unlockedProdIds = decryptedLocalData.unlockedProdIds.filter((id: unknown): id is string =>
-						typeof id === 'string' && this.prods.some(prod => prod.id === id))
-				}
-				if (Array.isArray(decryptedLocalData.unlockedLinkIds)) {
-					this.unlockedLinkIds = decryptedLocalData.unlockedLinkIds.filter((id: unknown): id is string =>
-						typeof id === 'string' && this.links.some(link => link.id === id))
-				}
-				if (Array.isArray(decryptedLocalData.unlockedManualIds)) {
-					this.unlockedManualIds = decryptedLocalData.unlockedManualIds.filter((id: unknown): id is string =>
-						typeof id === 'string' && this.manuals.some(manual => manual.id === id))
-				}
-				if (Array.isArray(decryptedLocalData.unlockedStorageIds)) {
-					this.unlockedStorageIds = decryptedLocalData.unlockedStorageIds.filter((id: unknown): id is string =>
-						typeof id === 'string' && this.storages.some(storage => storage.id === id))
-				}
-
-				if (typeof decryptedLocalData.selectedItemId === 'string') {
-					this.selectedItem = this.itemMap[decryptedLocalData.selectedItemId] ?? this.items[0] ?? null
 				}
 			}
 
@@ -682,18 +696,35 @@ export const useGameStore = defineStore('game', {
 
 			try {
 
-				let ticksUntilYield = 0
-
 				while (offlineSeconds > 0) {
 
-					const currentTick = Math.min(offlineSeconds, GAME_TICK_SECONDS)
-					this.processGameTick(currentTick)
-					offlineSeconds -= currentTick
+					this.processGameTick(0)
 
-					if (++ticksUntilYield >= 1000 && offlineSeconds > 0) {
-						ticksUntilYield = 0
-						await new Promise<void>(resolve => setTimeout(resolve, 0))
+					let nextEventSeconds = Infinity
+
+					for (const manual of this.manuals) {
+						if (manual.isProcessing)
+							nextEventSeconds = Math.min(nextEventSeconds, manual.remainingSeconds)
 					}
+
+					for (const link of this.links) {
+						if (link.isProcessing)
+							nextEventSeconds = Math.min(nextEventSeconds, link.remainingSeconds)
+					}
+
+					for (const prod of this.prods) {
+						if (prod.isProcessing)
+							nextEventSeconds = Math.min(nextEventSeconds, prod.remainingSeconds)
+					}
+
+					if (nextEventSeconds === Infinity) {
+						if (!this.hasWon) this.totalPlayTime += offlineSeconds
+						break
+					}
+
+					const currentTick = Math.min(offlineSeconds, nextEventSeconds)
+					this.processGameTick(currentTick, true)
+					offlineSeconds -= currentTick
 				}
 
 				this.lastSaveDate = now
@@ -704,7 +735,7 @@ export const useGameStore = defineStore('game', {
 			}
 		},
 
-		processGameTick(deltaSeconds: number) {
+		processGameTick(deltaSeconds: number, skipNewlyStartedProcessDecrement = false) {
 
 			if (this.isPaused) return
 
@@ -724,8 +755,8 @@ export const useGameStore = defineStore('game', {
 
 					for (const output of manual.outputs) {
 						itemCounts[output.id] = Math.min(
-							itemCounts[output.id] + output.count * manual.processCount,
-							this.maxCapacities[output.id] ?? this.itemMap[output.id].stack,
+							(itemCounts[output.id] ?? 0) + output.count * manual.processCount,
+							this.maxCapacities[output.id] ?? this.itemMap[output.id]?.stack ?? Infinity,
 						)
 					}
 
@@ -739,11 +770,15 @@ export const useGameStore = defineStore('game', {
 
 			for (const link of this.links) {
 
+				const wasProcessing = link.isProcessing
+
 				if (!link.isProcessing) {
 
-					if (link.assignedCount <= 0 || itemCounts[link.sourceId] <= 0) continue
+					const sourceCount = itemCounts[link.sourceId] ?? 0
 
-					let processCount = Math.min(Math.floor(itemCounts[link.sourceId] / link.capacity), link.assignedCount)
+					if (link.assignedCount <= 0 || sourceCount <= 0) continue
+
+					let processCount = Math.min(Math.floor(sourceCount / link.capacity), link.assignedCount)
 
 					if (processCount > 0) {
 						processCount = Math.min(Math.floor((link.max - link.count) / link.capacity), processCount)
@@ -752,7 +787,7 @@ export const useGameStore = defineStore('game', {
 
 					if (processCount > 0) {
 
-						itemCounts[link.sourceId] -= link.capacity * processCount
+						itemCounts[link.sourceId] = sourceCount - link.capacity * processCount
 
 						link.isProcessing = true
 						link.processCount = processCount
@@ -764,7 +799,7 @@ export const useGameStore = defineStore('game', {
 					}
 				}
 
-				if (link.isProcessing) {
+				if (link.isProcessing && (!skipNewlyStartedProcessDecrement || wasProcessing)) {
 
 					link.remainingSeconds -= deltaSeconds
 					if (link.remainingSeconds <= 0) {
@@ -781,6 +816,8 @@ export const useGameStore = defineStore('game', {
 
 			for (const prod of this.prods) {
 
+				const wasProcessing = prod.isProcessing
+
 				if (!prod.isProcessing) {
 
 					if (prod.assignedCount <= 0) continue
@@ -788,25 +825,31 @@ export const useGameStore = defineStore('game', {
 					let processCount = prod.assignedCount
 
 					if (prod.inputs) {
-						for (const input of prod.inputs) {
-							const link = this.linkMap[input.id + '_' + prod.id]
-							processCount = Math.min(Math.floor(link.count / input.count), processCount)
+						for (const output of prod.outputs) {
+							for (const input of prod.inputs) {
+								const link = this.linkMap[input.id + '_' + output.id]!
+								processCount = Math.min(Math.floor(link.count / input.count), processCount)
+							}
 						}
 					}
 
 					if (processCount > 0) {
 						for (const output of prod.outputs) {
-							processCount = Math.min(Math.floor((this.maxCapacities[output.id] - this.itemMap[output.id].count) / output.count), processCount)
-							if (processCount <= 0 && this.itemMap[output.id].count < this.maxCapacities[output.id]) processCount = 1
+							const itemCount = itemCounts[output.id] ?? 0
+							const maxCapacity = this.maxCapacities[output.id]!
+							processCount = Math.min(Math.floor((maxCapacity - itemCount) / output.count), processCount)
+							if (processCount <= 0 && itemCount < maxCapacity) processCount = 1
 						}
 					}
 
 					if (processCount > 0) {
 
 						if (prod.inputs) {
-							for (const input of prod.inputs) {
-								const link = this.linkMap[input.id + '_' + prod.id]
-								link.count -= input.count * processCount
+							for (const output of prod.outputs) {
+								for (const input of prod.inputs) {
+									const link = this.linkMap[input.id + '_' + output.id]!
+									link.count -= input.count * processCount
+								}
 							}
 						}
 
@@ -820,14 +863,14 @@ export const useGameStore = defineStore('game', {
 					}
 				}
 
-				if (prod.isProcessing) {
+				if (prod.isProcessing && (!skipNewlyStartedProcessDecrement || wasProcessing)) {
 
 					prod.remainingSeconds -= deltaSeconds
 					if (prod.remainingSeconds <= 0) {
 
 						for (const output of prod.outputs) {
-							itemCounts[output.id] += output.count * prod.processCount
-							if (itemCounts[output.id] > this.maxCapacities[output.id]) itemCounts[output.id] = this.maxCapacities[output.id]
+							itemCounts[output.id] = (itemCounts[output.id] ?? 0) + output.count * prod.processCount
+							if (itemCounts[output.id]! > this.maxCapacities[output.id]!) itemCounts[output.id] = this.maxCapacities[output.id]!
 						}
 
 						prod.isProcessing = false
@@ -841,7 +884,7 @@ export const useGameStore = defineStore('game', {
 
 			this.items.forEach(item => {
 				if (item.count !== itemCounts[item.id]) {
-					item.count = itemCounts[item.id]
+					item.count = itemCounts[item.id] ?? 0
 					toUpdate = true
 				}
 			})
@@ -858,36 +901,36 @@ export const useGameStore = defineStore('game', {
 
 		// Scenario actions
 		
-		resetCurrentScenario() {
+		resetCurrentScenario(baseURL: string) {
 
 			if (!import.meta.client) return
 
 			this.isRefreshing = true
 			this.stopAutoSave()
 
-			this.resetLocalData()
+			this.resetData()
 
 			const data = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, data)
 
-			window.location.assign('/fgfactory/')
+			window.location.assign(withAppBase(baseURL, '/'))
 		},
 
-		async switchScenario(newScenarioId: string) {
+		async switchScenario(newScenarioId: string, baseURL: string) {
 
 			if (!import.meta.client) return
 
 			this.isRefreshing = true
 			this.stopAutoSave()
 
-			this.resetLocalData()
+			this.resetData()
 			
 			this.currentScenarioId = newScenarioId
 
 			const encryptedString = this.getEncryptedData()
 			localStorage.setItem(LOCAL_DATA_NAME, encryptedString)
 
-			window.location.assign('/fgfactory/')
+			window.location.assign(withAppBase(baseURL, '/'))
 		},
 
 		// State actions
@@ -942,11 +985,16 @@ export const useGameStore = defineStore('game', {
 			const maxs: Record<string, number> = {}
 
 			for (const item of this.items)
-				maxs[item.id] = item.stack
+				maxs[item.id] = item.stack ?? Infinity
 
 			for (const storage of this.storages) {
+
 				if (storage.assignedCount < 1) continue
-				maxs[storage.itemId] = (maxs[storage.itemId] ?? 0) + storage.slots * storage.assignedCount * this.itemMap[storage.itemId].stack
+
+				const item = this.itemMap[storage.itemId]
+				if (!item) continue
+
+				maxs[storage.itemId] = (maxs[storage.itemId] ?? 0) + storage.slots * storage.assignedCount * (item.stack ?? Infinity)
 			}
 
 			this.maxCapacities = maxs
@@ -963,15 +1011,15 @@ export const useGameStore = defineStore('game', {
 			}
 
 			for (const prod of this.prods) {
-				counts[prod.machineId] -= prod.assignedCount
+				counts[prod.machineId] = (counts[prod.machineId] ?? 0) - prod.assignedCount
 			}
 
 			for (const link of this.links) {
-				counts[link.conveyorId] -= link.assignedCount
+				counts[link.conveyorId] = (counts[link.conveyorId] ?? 0) - link.assignedCount
 			}
 
 			for (const storage of this.storages) {
-				counts[storage.storerId] -= storage.assignedCount
+				counts[storage.storerId] = (counts[storage.storerId] ?? 0) - storage.assignedCount
 			}
 
 			this.availableCounts = counts
@@ -1053,9 +1101,9 @@ export const useGameStore = defineStore('game', {
 
 				let requirementsMet = true
 
-				if (!this.unlockedItemIds.includes(link.conveyorId)) requirementsMet = false
+				if (!this.unlockedItemIds.includes(link.destId)) requirementsMet = false
 				if (!this.unlockedItemIds.includes(link.sourceId)) requirementsMet = false
-				if (!this.unlockedProdIds.includes(link.prodId)) requirementsMet = false
+				if (!this.unlockedItemIds.includes(link.conveyorId)) requirementsMet = false
 
 				if (requirementsMet && !unlockedLinkIds.has(link.id)) {
 					unlockedLinkIds.add(link.id)
@@ -1121,10 +1169,6 @@ export const useGameStore = defineStore('game', {
 
 			if (hasNewUnlock) this.unlockedStorageIds = [...unlockedStorageIds]
 		},
-		
-		// Victory actions
-
-		victoryDelete(index: number) { this.victories.splice(index, 1) },
 
 		// Mission actions
 
@@ -1163,7 +1207,7 @@ export const useGameStore = defineStore('game', {
 		canAssignProdMachine(prod: Prod, count: number): number {
 
 			if (!Number.isFinite(count) || count < 1) return -1
-			if (this.availableCounts[prod.machineId] < count) return -2
+			if ((this.availableCounts[prod.machineId] ?? 0) < count) return -2
 
 			return 0
 		},
@@ -1201,7 +1245,7 @@ export const useGameStore = defineStore('game', {
 		canAssignLinkConveyor(link: Link, count: number): number {
 
 			if (!Number.isFinite(count) || count < 1) return -1
-			if (this.availableCounts[link.conveyorId] < count) return -2
+			if ((this.availableCounts[link.conveyorId] ?? 0) < count) return -2
 
 			return 0
 		},
@@ -1239,12 +1283,16 @@ export const useGameStore = defineStore('game', {
 		canManualStart(manual: Manual, count: number = 1): number {
 
 			if (manual.isProcessing) return -3
+
 			if (!Number.isFinite(count) || count < 1) return -1
 
 			for (const output of manual.outputs) {
+
 				const outputItem = this.itemMap[output.id]
-				if (!outputItem || outputItem.count + (output.count * count) >
-					(this.maxCapacities[output.id] ?? outputItem.stack)) return -1
+				if (!outputItem) return -1
+
+				if (outputItem.count + (output.count * count) >
+					(this.maxCapacities[output.id] ?? outputItem.stack ?? Infinity)) return -1
 			}
 
 			if (manual.inputs) {
@@ -1321,8 +1369,12 @@ export const useGameStore = defineStore('game', {
 			if (!Number.isFinite(count) || count < 1) return -1
 			if (storage.assignedCount < count) return -1
 
-			const remainingCapacity = this.maxCapacities[storage.itemId] - (storage.slots * this.itemMap[storage.itemId].stack * count)
-			if (remainingCapacity < (this.itemMap[storage.itemId]?.count ?? 0)) return -2
+			const item = this.itemMap[storage.itemId]
+			if (!item) return -1
+
+			const remainingCapacity = (this.maxCapacities[storage.itemId] ?? 0) -
+				(storage.slots * (item.stack ?? Infinity) * count)
+			if (remainingCapacity < item.count) return -2
 
 			return 0
 		},
@@ -1336,16 +1388,9 @@ export const useGameStore = defineStore('game', {
 			this.updateAvailableCounts()
 			this.updateMaxCapacities()
 		},
+		
+		// Victory actions
 
-		// Displaying
-
-		selectItem(itemId: string): void {
-
-			this.selectedItem = this.itemMap[itemId] ?? this.items[0] ?? null
-			
-			this.menuMissionOpen = false
-			this.menuItemOpen = false
-			this.menuMachineOpen = false
-		},
+		victoryDelete(index: number) { this.victories.splice(index, 1) },
 	}
 })

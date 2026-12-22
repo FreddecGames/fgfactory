@@ -3,11 +3,8 @@
 
 	"loading":{
 		"text": "Loading...",
-		"error": "Cannot load local data",
-		"error_button": "Wipe Local Data"
+		"error": "Cannot load local data"
 	},
-
-	"lang_en": "English",
 
 	"info":{
 		"title": "Info",
@@ -15,6 +12,8 @@
 		"description": "I didn't like the intrusiveness of ads in free games, so I decided to make a game without ads. If you like the game and want to support me, you can do it by donating.",
 		"discord": "Join our Discord server for updates and community discussions."
 	},
+
+	"lang_en": "English",
 
 	"options":{
 		"title": "Options",
@@ -56,40 +55,12 @@
 		"close": "Close"
 	},
 
-	"tabs":{
-		"item": "Items",
-		"machine": "Machines",
-		"mission": "Missions"
-	},
-
-	"mission":{
-		"objectives": "Objectives",
-		"noObjective": "No objective",
-		"complete": "Complete",
-		"completed": "Completed"
-	},
-
-	"item":{
-		"noItem": "No item available for now",
-		"production": "Production balance",
-		"stock": "Stock",
-		"prods": "Automated production",
-		"prodInputs": "Inputs",
-		"prodOutputs": "Outputs",
-		"links": "Distribution",
-		"linkInput": "Source",
-		"linkOutput": "Destination",
-		"storages": "Storages",
-		"storageCapacity": "Increase storage capacity",
-		"manuals": "Manual crafting",
-		"manualInputs": "Inputs",
-		"manualOutputs": "Outputs",
-		"noInput": "No input"
-	},
-
-	"machine":{
-		"noMachine": "No machine available for now",
-		"available": "Available",
-		"stock": "Stock"
+	"labels":{
+		"prods": "Production",
+		"storages": "Storage",
+		"inputs": "Inputs",
+		"outputs": "Distribution",
+		"manuals": "Manual Crafting",
+		"assignments": "Assignments"
 	}
 }
