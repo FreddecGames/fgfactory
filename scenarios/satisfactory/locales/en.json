@@ -8,32 +8,36 @@
 
 	"groups":{
 
-		"extracted": "Extracted",
 		"energy": "Energy",
+		"extracted": "Extracted",
 		"transformed": "Transformed",
-		"component_1" : "Component lvl. 1",
-		"component_2" : "Component lvl. 2",
-		"component_3" : "Component lvl. 3",
-		"component_4" : "Component lvl. 4",
-		"component_5" : "Component lvl. 5",
-		"component_6" : "Component lvl. 6",
-		"component_7" : "Component lvl. 7",
-		"component_8" : "Component lvl. 8",
-		"component_9" : "Component lvl. 9",
-		"component_10" : "Component lvl. 10",
+		"component_1": "Component lvl. 1",
+		"component_2": "Component lvl. 2",
+		"component_3": "Component lvl. 3",
+		"component_4": "Component lvl. 4",
+		"component_5": "Component lvl. 5",
+		"component_6": "Component lvl. 6",
+		"component_7": "Component lvl. 7",
+		"component_8": "Component lvl. 8",
+		"component_9": "Component lvl. 9",
+		"component_10": "Component lvl. 10",
 
-		"extractors" : "Extractors",
-		"generators" : "Generators",
-		"transformers" : "Transformers",
-		"assemblers" : "Assemblers",
-		"solid_conveyors" : "Conveyor Belts",
-		"fluid_conveyors" : "Pipelines",
+		"extractors": "Extractors",
+		"generators": "Generators",
+		"transformers": "Transformers",
+		"assemblers": "Assemblers",
+		"energy_conveyors": "Power Poles",
+		"solid_conveyors": "Conveyor Belts",
+		"fluid_conveyors": "Pipelines",
+		"energy_storers": "Power Storages",
 		"solid_storers": "Storage Containers",
 		"fluid_storers": "Fluid Buffers"
 	},
 
 	"items":{
 
+		"energy": "Energy",
+		
 		"iron": "Iron Ore",
 		"copper": "Copper Ore",
 		"biomass": "Biomass",
@@ -96,7 +100,7 @@
 		"reinforced_iron_plate": "Reinforced Iron Plate",
 		"automated_wiring": "Automated Wiring",
 		"computer": "Computer",
-		"high_speed_Connector": "High-Speed Connector",
+		"high_speed_connector": "High-Speed Connector",
 		"electromagnetic_control_rod": "Electromagnetic Control Rod",
 		"heat_sink": "Heat Sink",
 
@@ -139,6 +143,7 @@
 		"oil_extractor": "Oil Extractor",
 		"gas_pressurizer": "Gas Pressurizer",
 
+		"generator": "Small Burner",
 		"biomass_burner": "Biomass Burner",
 		"coal_powered_generator": "Coal-Powered Generator",
 		"fuel_powered_generator": "Fuel-Powered Generator",
@@ -156,6 +161,10 @@
 		"converter": "Converter",
 		"quantum_encoder": "Quantum Encoder",
 
+		"conveyor_energy_1": "Power Pole Mk.1",
+		"conveyor_energy_2": "Power Pole Mk.2",
+		"conveyor_energy_3": "Power Pole Mk.3",
+
 		"conveyor_solid_1": "Conveyor Belt Mk.1",
 		"conveyor_solid_2": "Conveyor Belt Mk.2",
 		"conveyor_solid_3": "Conveyor Belt Mk.3",
@@ -165,6 +174,8 @@
 
 		"conveyor_fluid_1": "Pipeline Mk.1",
 		"conveyor_fluid_2": "Pipeline Mk.2",
+
+		"storer_energy": "Power Storage",
 
 		"storer_solid_1": "Storage Container Mk.1",
 		"storer_solid_2": "Storage Container Mk.2",

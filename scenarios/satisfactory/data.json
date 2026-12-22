@@ -8,6 +8,8 @@
 
 	"items":[
 
+		{ "id":"energy", "type":"item", "subtype":"energy", "tab":"items", "group":"energy", "stack":100 },
+
 		{ "id":"iron", "type":"item", "subtype":"solid", "tab":"items", "group":"extracted", "stack":100 },
 		{ "id":"copper", "type":"item", "subtype":"solid", "tab":"items", "group":"extracted" },
 		{ "id":"biomass", "type":"item", "subtype":"solid", "tab":"items", "group":"extracted" },
@@ -70,7 +72,7 @@
 		{ "id":"reinforced_iron_plate", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
 		{ "id":"automated_wiring", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
 		{ "id":"computer", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
-		{ "id":"high_speed_Connector", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
+		{ "id":"high_speed_connector", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
 		{ "id":"electromagnetic_control_rod", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
 		{ "id":"heat_sink", "type":"item", "subtype":"solid", "tab":"items", "group":"component_3" },
 
@@ -113,6 +115,7 @@
 		{ "id":"oil_extractor", "type":"machine", "tab":"machines", "group":"extractors", "speed":1.0, "energy":40 },
 		{ "id":"gas_pressurizer", "type":"machine", "tab":"machines", "group":"extractors", "speed":1.0, "energy":150 },
 
+		{ "id":"generator", "type":"machine", "tab":"machines", "group":"generators", "speed":1, "initialCount":2 },
 		{ "id":"biomass_burner", "type":"machine", "tab":"machines", "group":"generators", "speed":1 },
 		{ "id":"coal_powered_generator", "type":"machine", "tab":"machines", "group":"generators", "speed":1 },
 		{ "id":"fuel_powered_generator", "type":"machine", "tab":"machines", "group":"generators", "speed":1 },
@@ -130,6 +133,10 @@
 		{ "id":"converter", "type":"machine", "tab":"machines", "group":"assemblers", "speed":1, "energy":400 },
 		{ "id":"quantum_encoder", "type":"machine", "tab":"machines", "group":"assemblers", "speed":1, "energy":2000 },
 
+		{ "id":"conveyor_energy_1", "type":"conveyor", "tab":"machines", "group":"energy_conveyors", "usage":"energy", "seconds":1, "capacity":4 },
+		{ "id":"conveyor_energy_2", "type":"conveyor", "tab":"machines", "group":"energy_conveyors", "usage":"energy", "seconds":1, "capacity":7 },
+		{ "id":"conveyor_energy_3", "type":"conveyor", "tab":"machines", "group":"energy_conveyors", "usage":"energy", "seconds":1, "capacity":10 },
+
 		{ "id":"conveyor_solid_1", "type":"conveyor", "tab":"machines", "group":"solid_conveyors", "usage":"solid", "seconds":1, "capacity":0.1, "initialCount":1 },
 		{ "id":"conveyor_solid_2", "type":"conveyor", "tab":"machines", "group":"solid_conveyors", "usage":"solid", "seconds":1, "capacity":0.2 },
 		{ "id":"conveyor_solid_3", "type":"conveyor", "tab":"machines", "group":"solid_conveyors", "usage":"solid", "seconds":1, "capacity":0.45 },
@@ -140,6 +147,8 @@
 		{ "id":"conveyor_fluid_1", "type":"conveyor", "tab":"machines", "group":"fluid_conveyors", "usage":"fluid", "seconds":1, "capacity":0.5 },
 		{ "id":"conveyor_fluid_2", "type":"conveyor", "tab":"machines", "group":"fluid_conveyors", "usage":"fluid", "seconds":1, "capacity":1.0 },
 
+		{ "id":"storer_energy", "type":"storer", "tab":"machines", "group":"energy_storers", "usage":"energy", "slots":1 },
+
 		{ "id":"storer_solid_1", "type":"storer", "tab":"machines", "group":"solid_storers", "usage":"solid", "slots":1 },
 		{ "id":"storer_solid_2", "type":"storer", "tab":"machines", "group":"solid_storers", "usage":"solid", "slots":2 },
 
@@ -149,11 +158,32 @@
 
 	"recipes":[
 
+		{ "id":"energy_first", "machines":[ "generator" ], "seconds":1, "outputs":{ "energy":20 } },
+		{ "id":"energy_biomass", "machines":[ "biomass_burner" ], "seconds":1, "outputs":{ "energy":30 }, "inputs":{ "biomass":0.15 } },
+		{ "id":"energy_coal", "machines":[ "coal_powered_generator" ], "seconds":1, "outputs":{ "energy":75 }, "inputs":{ "coal":0.25, "water":0.75 } },
+		{ "id":"energy_fuel", "machines":[ "fuel_powered_generator" ], "seconds":1, "outputs":{ "energy":250 }, "inputs":{ "fuel":0.35 } },
+		{ "id":"energy_nuclear", "machines":[ "nuclear_power_plant" ], "seconds":1, "outputs":{ "energy":2500 }, "inputs":{ "uranium_fuel_rod":0.003, "water":4 } },
+
 		{ "id":"iron", "machines":[ "miner_0" ], "seconds":1, "outputs":{ "iron":1 } },
 
 		{ "id":"iron_ingot", "machines":[ "smelter" ], "seconds":2, "outputs":{ "iron_ingot":1 }, "inputs":{ "iron":1 } },
 
 		{ "id":"miner_0", "machines":[ "manual" ], "seconds":5, "outputs":{ "miner_0":1 }, "inputs":{ "iron_rod":4, "iron_plate":2 } },
+		{ "id":"miner_1", "machines":[ "manual" ], "seconds":5, "outputs":{ "miner_1":1 }, "inputs":{ "iron_rod":4, "iron_plate":12, "concrete":10 } },
+		{ "id":"miner_2", "machines":[ "manual" ], "seconds":5, "outputs":{ "miner_2":1 }, "inputs":{ "iron_rod":8, "iron_plate":4, "encased_industrial_beam":10, "steel_pipe":20, "modular_frame":10 } },
+		{ "id":"miner_3", "machines":[ "manual" ], "seconds":5, "outputs":{ "miner_3":1 }, "inputs":{ "iron_rod":12, "iron_plate":6, "steel_pipe":50, "supercomputer":5, "fused_modular_frame":10, "turbo_motor":3 } },
+		{ "id":"water_extractor", "machines":[ "manual" ], "seconds":5, "outputs":{ "water_extractor":1 }, "inputs":{ "copper_sheet":20, "reinforced_iron_plate":10, "rotor":10 } },
+		{ "id":"oil_extractor", "machines":[ "manual" ], "seconds":5, "outputs":{ "oil_extractor":1 }, "inputs":{ "motor":15, "encased_industrial_beam":20, "cable":60 } },
+		{ "id":"gas_pressurizer", "machines":[ "manual" ], "seconds":5, "outputs":{ "gas_pressurizer":1 }, "inputs":{ "radio_control_unit":10, "heavy_modular_frame":25, "motor":50, "alclad_aluminum_sheet":50, "rubber":100, "steel_beam":10, "aluminum_casing":10 } },
+
+		{ "id":"biomass_burner", "machines":["manual"], "seconds":5, "outputs":{ "biomass_burner":1 }, "inputs":{ "iron_plate":15, "iron_rod":15, "wire":25 } },
+		{ "id":"coal_powered_generator", "machines":["manual"], "seconds":5, "outputs":{ "coal_powered_generator":1 }, "inputs":{ "reinforced_iron_plate":20, "rotor":10, "cable":30 } },
+		{ "id":"fuel_powered_generator", "machines":["manual"], "seconds":5, "outputs":{ "fuel_powered_generator":1 }, "inputs":{ "motor":15, "encased_industrial_beam":15, "copper_sheet":30, "rubber":50, "quickwire":50 } },
+		{ "id":"nuclear_power_plant", "machines":["manual"], "seconds":5, "outputs":{ "nuclear_power_plant":1 }, "inputs":{ "supercomputer":10, "heavy_modular_frame":25, "alclad_aluminum_sheet":100, "cable":200, "concrete":250 } },
+
+		{ "id":"smelter", "machines":["manual"], "seconds":5, "outputs":{ "smelter":1 }, "inputs":{ "iron_rod":5, "wire":8 } },
+		{ "id":"foundry", "machines":["manual"], "seconds":5, "outputs":{ "foundry":1 }, "inputs":{ "modular_frame":10, "rotor":10, "concrete":20 } },
+		{ "id":"refinery", "machines":["manual"], "seconds":5, "outputs":{ "refinery":1 }, "inputs":{ "motor":10, "encased_industrial_beam":10, "steel_pipe":30, "copper_sheet":20 } },
 
 		{ "id":"builder", "machines":["manual"], "seconds":5, "outputs":{ "builder":1 }, "inputs":{ "reinforced_iron_plate":2, "cable":8 } },
 		{ "id":"assembler", "machines":["manual"], "seconds":5, "outputs":{ "assembler":1 }, "inputs":{ "reinforced_iron_plate":8, "rotor":4, "cable":10 } },
@@ -162,6 +192,10 @@
 		{ "id":"particle_accelerator", "machines":["manual"], "seconds":5, "outputs":{ "particle_accelerator":1 }, "inputs":{ "quickwire":500, "supercomputer":10, "cooling_system":50, "turbo_motor":10, "fused_modular_frame":25 } },
 		{ "id":"converter", "machines":["manual"], "seconds":5, "outputs":{ "converter":1 }, "inputs":{ "fused_modular_frame":10, "cooling_system":25, "radio_control_unit":50, "sam_fluctuator":100 } },
 		{ "id":"quantum_encoder", "machines":["manual"], "seconds":5, "outputs":{ "quantum_encoder":1 }, "inputs":{ "turbo_motor":20, "supercomputer":20, "cooling_system":50, "time_crystal":50, "ficsite_trigon":100 } },
+
+		{ "id":"conveyor_energy_1", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_energy_1":1 }, "inputs":{ "wire":3, "iron_rod":1, "concrete":1 } },
+		{ "id":"conveyor_energy_2", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_energy_2":1 }, "inputs":{ "quickwire":6, "iron_rod":2, "concrete":2 } },
+		{ "id":"conveyor_energy_3", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_energy_3":1 }, "inputs":{ "high_speed_connector":2, "steel_pipe":2, "rubber":3 } },
 
 		{ "id":"conveyor_solid_1", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_solid_1":1 }, "inputs":{ "iron_plate":1 } },
 		{ "id":"conveyor_solid_2", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_solid_2":1 }, "inputs":{ "reinforced_iron_plate":1 } },
@@ -172,6 +206,8 @@
 
 		{ "id":"conveyor_fluid_1", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_fluid_1":1 }, "inputs":{ "copper_sheet":1 } },
 		{ "id":"conveyor_fluid_2", "machines":["manual"], "seconds":5, "outputs":{ "conveyor_fluid_2":1 }, "inputs":{ "plastic":1, "copper_sheet":2 } },
+
+		{ "id":"storer_energy", "machines":["manual"], "seconds":5, "outputs":{ "storer_energy":1 }, "inputs":{ "encased_industrial_beam":5, "modular_frame":10, "wire":100 } },
 
 		{ "id":"storer_solid_1", "machines":["manual"], "seconds":5, "outputs":{ "storer_solid_1":1 }, "inputs":{ "iron_rod":10, "iron_plate":10 } },
 		{ "id":"storer_solid_2", "machines":["manual"], "seconds":5, "outputs":{ "storer_solid_2":1 }, "inputs":{ "steel_beam":20, "steel_pipe":20 } },
