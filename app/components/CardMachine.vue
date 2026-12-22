@@ -32,17 +32,17 @@
 
 	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
 
-		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 p-3 flex items-center gap-3">
+		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 py-2 flex items-center gap-3">
 
 			<div class="flex-1 flex items-center gap-1.5">
 				<img :src="appPath(gameStore.itemImgs[item?.id ?? ''] ?? '')" class="size-4" />
 				<span class="flex-1 text-start truncate">{{ $t(gameStore.itemNames[item?.id ?? ''] ?? '') }}</span>
 			</div>
 
-			<UBadge v-if="(gameStore.availableCounts[item?.id ?? ''] ?? 0) > 0" variant="outline" color="success" size="sm">{{ formatNumber(gameStore.availableCounts[item?.id ?? ''] ?? 0) }}</UBadge>
-			<UBadge v-else-if="(gameStore.availableCounts[item?.id ?? ''] ?? 0) === 0"  variant="outline" color="neutral" size="sm" class="text-muted">{{ formatNumber(gameStore.availableCounts[item?.id ?? ''] ?? 0) }}</UBadge>
+			<UBadge v-if="(gameStore.availableCounts[item?.id ?? ''] ?? 0) > 0" variant="outline" color="success">{{ formatNumber(gameStore.availableCounts[item?.id ?? ''] ?? 0) }}</UBadge>
+			<UBadge v-else-if="(gameStore.availableCounts[item?.id ?? ''] ?? 0) === 0"  variant="outline" color="neutral" class="text-muted">{{ formatNumber(gameStore.availableCounts[item?.id ?? ''] ?? 0) }}</UBadge>
 
-			<UBadge size="sm" variant="outline" color="neutral">
+			<UBadge variant="outline" color="neutral">
 				<span :class="{ 'text-muted':item?.count === 0 }">{{ item?.count }}</span>
 			</UBadge>
 

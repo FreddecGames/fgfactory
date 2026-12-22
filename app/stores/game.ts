@@ -507,14 +507,16 @@ export const useGameStore = defineStore('game', {
 
 						const machineData = scenarioData.items.find((candidate: any) => candidate.id === machineId)
 
-						if (machineData.energy && !recipeInputs?.find((candidate: any) => candidate !== 'energy'))
-							recipeInputs?.push({ id:'energy', count:(Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1) * machineData.energy })
+						const machineInputs = recipeInputs ? [...recipeInputs] : []
+
+						if (machineData.energy && !machineInputs.some((candidate: any) => candidate.id === 'energy'))
+							machineInputs.push({ id:'energy', count:(Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1) * machineData.energy })
 
 						const newProd: Prod = {
 
 							id: recipeData.id,
 
-							inputs: recipeInputs,
+							inputs: machineInputs.length > 0 ? machineInputs : undefined,
 							outputs: recipeOutputs,
 							seconds: (Number(recipeData.seconds) || 0) / (Number(machineData.speed) || 1),
 							
@@ -531,8 +533,8 @@ export const useGameStore = defineStore('game', {
 
 						this.prods.push(newProd)
 
-						if (recipeInputs) {
-							for (const input of recipeInputs) {
+						if (machineInputs.length > 0) {
+							for (const input of machineInputs) {
 
 								const inputData = scenarioData.items.find((candidate: any) => candidate.id === input.id)
 
