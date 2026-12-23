@@ -409,10 +409,10 @@
 
 					<div v-for="link in outputs" :key="link.id" class="flex items-center gap-3">
 
-						<div class="flex-1 flex items-center gap-1.5">
+						<NuxtLink :to="getItemLink(link.destId)" class="flex-1 flex items-center gap-1.5">
 							<img :src="gameStore.itemImgs[link.destId]" class="size-5" />
 							<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.destId] ?? '') }}</span>
-						</div>
+						</NuxtLink>
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 

@@ -198,6 +198,26 @@ export const useGameStore = defineStore('game', {
 
 			return names
 		},
+
+		recipeImgs: (state) => {
+
+			const imgs: Record<string, string> = {}
+
+			for (const recipe of state.recipes)
+				imgs[recipe.id] = `scenarios/${state.currentScenarioId}/img/${recipe.id}.png`
+
+			return imgs
+		},
+
+		recipeNames: (state) => {
+
+			const names: Record<string, string> = {}
+
+			for (const recipe of state.recipes)
+				names[recipe.id] = `recipes.${recipe.id}`
+
+			return names
+		},
 	},
 
 	actions: {

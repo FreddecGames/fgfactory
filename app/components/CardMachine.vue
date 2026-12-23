@@ -26,6 +26,16 @@
 		return results
 	})
 
+	const getRecipeOutputLink = (recipeId: string) => {
+
+		const outputId = gameStore.recipes.find(recipe => recipe.id === recipeId)?.outputs[0]?.id
+		const targetItem = outputId ? gameStore.itemMap[outputId] : undefined
+
+		return targetItem
+			? { path: `/${targetItem.tab}`, hash: `#item-${outputId}` }
+			: '/'
+	}
+
 </script>
 
 <template>
@@ -63,10 +73,10 @@
 					<div v-for="assignment in assignments" :key="assignment.id" class="space-y-1">
 						<div class="flex items-center gap-3">
 
-							<div class="flex-1 flex items-center gap-1.5">
-								<img :src="gameStore.itemImgs[assignment.recipeId]" class="size-5" />
-								<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[assignment.recipeId] ?? '') }}</span>
-							</div>
+							<NuxtLink :to="getRecipeOutputLink(assignment.recipeId)" class="flex-1 flex items-center gap-1.5">
+								<img :src="gameStore.recipeImgs[assignment.recipeId]" class="size-5" />
+								<span class="text-xs text-start truncate">{{ $t(gameStore.recipeNames[assignment.recipeId] ?? '') }}</span>
+							</NuxtLink>
 
 							<div class="flex items-center gap-2 justify-end">
 
