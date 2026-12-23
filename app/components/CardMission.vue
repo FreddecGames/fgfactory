@@ -49,9 +49,26 @@
 				<span class="text-xs text-muted italic">{{ $t('desc.' + (item?.id ?? '')) }}</span>
 			</div>
 
-			<div v-if="manuals && manuals.length > 0">
+			<div v-for="manual in manuals" :key="manual.id" class="p-3 space-y-2">
 
-				<USeparator />
+				<div class="flex-1 grid grid-cols-5 gap-1">
+					<UTooltip v-for="input in manual.inputs" :key="input.id" :text="$t(gameStore.itemNames[input.id] ?? '')">
+						<UBadge size="sm" variant="outline"
+							:color="(gameStore.itemMap[input.id]?.count ?? 0) >= input.count * manual.selectedCount ? 'success' : 'error'"
+							:avatar="{ src:gameStore.itemImgs[input.id] }"
+							:label="formatNumber(input.count * manual.selectedCount)" />
+					</UTooltip>
+				</div>
+
+				<div class="flex justify-end gap-3">
+
+					<UButton variant="subtle" size="xs"
+						:label="$t('labels.complete')"
+						:color="gameStore.canManualStart(manual, manual.selectedCount) !== 0 ? 'neutral' : 'primary'"
+						:disabled="gameStore.canManualStart(manual, manual.selectedCount) !== 0"
+						@click="gameStore.manualStart(manual, manual.selectedCount)" />
+
+				</div>
 
 			</div>
 

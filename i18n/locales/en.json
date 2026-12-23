@@ -61,6 +61,8 @@
 		"inputs": "Inputs",
 		"outputs": "Distribution",
 		"manuals": "Manual Crafting",
-		"assignments": "Assignments"
+		"assignments": "Assignments",
+		"complete": "Complete",
+		"completed": "completed"
 	}
 }
