@@ -293,7 +293,7 @@
 					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
 						{{ $t('labels.inputs') }}
 						<UIcon name="i-lucide-move-right" />
-						<img :src="gameStore.itemImgs[item.id]" class="size-4" />
+						<img :src="gameStore.itemImgs[item?.id ?? '']" class="size-4" />
 					</h3>
 
 					<div v-for="link in inputs" :key="link.id" class="flex items-center gap-3">
@@ -369,7 +369,7 @@
 
 					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
 						{{ $t('labels.outputs') }}
-						<img :src="gameStore.itemImgs[item.id]" class="size-4" />
+						<img :src="gameStore.itemImgs[item?.id ?? '']" class="size-4" />
 						<UIcon name="i-lucide-move-right" />
 					</h3>
 
