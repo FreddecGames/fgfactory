@@ -68,5 +68,10 @@ export default defineAppConfig({
 				},
 			},
 		},
+		popover: {
+			slots: {
+				content: 'ring-accented',
+			},
+		},
 	}
 })
