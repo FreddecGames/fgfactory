@@ -33,7 +33,11 @@
 		"solid_storers": "Storage Containers",
 		"fluid_storers": "Fluid Buffers",
 
-		"onboarding": "Onboarding"
+		"onboarding": "Onboarding",
+		"production": "Production",
+		"logistic": "Logistic",
+		"power": "Power",
+		"project": "Project Assembly"
 	},
 
 	"items":{
@@ -187,7 +191,40 @@
 		"storer_fluid_1": "Fluid Buffer Mk.1",
 		"storer_fluid_2": "Fluid Buffer Mk.2",
 
-		"onboarding_0": "Start Here"
+		"onboarding_0": "Start Here",
+
+		"part_assembly": "Part Assembly",
+		"basic_steel": "Basic Steel Production",
+		"advanced_steel": "Advanced Steel Production",
+		"oil_processing": "Oil Processing",
+		"manufacturing": "Industrial Manufacturing",
+		"bauxite_refinement": "Bauxite Refinement",
+		"control_system": "Control System Development",
+		"aluminum_production": "Advanced Aluminum Production",
+		"leading_edge": "Leading-edge Production",
+		"particle_enrichment": "Particle Enrichment",
+		"matter_conversion": "Matter Conversion",
+		"quantum_encoding": "Quantum Encoding",
+		"spatial_regulation": "Spatial Energy Regulation",
+
+		"logistic_1": "Logistics Mk.2",
+		"logistic_2": "Logistics Mk.3",
+		"logistic_3": "Expanded Power Infrastructure",
+		"logistic_4": "Logistics Mk.4",
+		"logistic_5": "Pipeline Engineering Mk.2",
+		"logistic_6": "Logistics Mk.5",
+		"logistic_7": "Peak Efficiency",
+
+		"power_coal": "Coal Power",
+		"power_fuel": "Petroleum Power",
+		"power_nuclear": "Nuclear Power",
+
+		"phase_0": "Space Elevator",
+		"phase_1": "Distribution Platform",
+		"phase_2": "Construction Dock",
+		"phase_3": "Main Body",
+		"phase_4": "Propulsion",
+		"phase_5": "Assembly"
 	},
 
 	"recipes":{
@@ -309,9 +346,37 @@
 		"onboarding_4": "This mission grants access to standardized storage item. Organize your production lines and prepare your factory for exponential expansion. Remember: a tidy inventory is the reflection of a productive mind.",
 		"onboarding_5": "Congratulations! You're on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!",
 
-		"assembling": "Part Assembly is the mission where \"Big Company\" gently suggests you stop working like a medieval peasant and finally build Constructors and Assemblers.",
+		"part_assembly": "Part Assembly is the mission where \"Big Company\" gently suggests you stop working like a medieval peasant and finally build Constructors and Assemblers.",
+		"basic_steel": "",
+		"advanced_steel": "",
+		"oil_processing": "",
+		"manufacturing": "",
+		"bauxite_refinement": "",
+		"control_system": "",
+		"aluminum_production": "",
+		"leading_edge": "",
+		"particle_enrichment": "",
+		"matter_conversion": "",
+		"quantum_encoding": "",
+		"spatial_regulation": "",
+
+		"logistic_1": "",
+		"logistic_2": "",
+		"logistic_3": "",
+		"logistic_4": "",
+		"logistic_5": "",
+		"logistic_6": "",
+		"logistic_7": "",
+
+		"power_coal": "",
+		"power_fuel": "",
+		"power_nuclear": "",
 
 		"phase_0": "The Project Assembly is to build a massive production line that produces tons of widgets. This will require all of your skills and knowledge, so get ready to put everything you've learned to the test! First build the \"Space Elevator\" machine!",
-		"phase_1": "Your planetary foothold is established, and it is time to look upward. Smart Plating is a precision components will form the foundational framework of our orbital Distribution Platform. The future of humanity is waiting to be assembled."
+		"phase_1": "Your planetary foothold is established, and it is time to look upward. Smart Plating is a precision components will form the foundational framework of our orbital Distribution Platform. The future of humanity is waiting to be assembled.",
+		"phase_2": "",
+		"phase_3": "",
+		"phase_4": "",
+		"phase_5": ""
 	}
 }
