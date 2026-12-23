@@ -18,7 +18,7 @@
 
 <template>
 
-	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
+	<UCollapsible class="ring ring-accented rounded-md bg-neutral-900 flex flex-col w-full">
 
 		<UButton variant="ghost" color="neutral" trailing-icon="i-lucide-chevron-down" class="p-3 flex items-center gap-3">
 			<img :src="appPath(gameStore.itemImgs[item?.id ?? ''] ?? '')" class="size-4" />

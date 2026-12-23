@@ -59,5 +59,14 @@ export default defineAppConfig({
 				},
 			},
 		},
+		separator: {
+			variants: {
+				color: {
+					neutral: {
+						border: 'border-accented'
+					},
+				},
+			},
+		},
 	}
 })

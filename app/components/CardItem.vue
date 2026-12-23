@@ -1,6 +1,7 @@
 <script setup lang="ts">
 	
 	const { formatNumber } = useFormatNumber()
+	const { formatTime } = useFormatTime()
 
 	const appPath = useAppPath()
 
@@ -27,6 +28,25 @@
 		}
 
 		return results
+	})
+
+	const prodGroups = computed(() => {
+
+		const groups = new Map<string, (typeof gameStore.prods)[number][]>()
+
+		for (const prod of prods.value) {
+
+			const group = groups.get(prod.recipeId)
+
+			if (group) group.push(prod)
+			else groups.set(prod.recipeId, [prod])
+		}
+
+		return Array.from(groups, ([recipeId, prods]) => ({
+			recipeId,
+			recipe: gameStore.recipes.find(recipe => recipe.id === recipeId),
+			prods,
+		}))
 	})
 
 	const storages = computed(() => {
@@ -87,7 +107,7 @@
 
 <template>
 
-	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
+	<UCollapsible class="ring ring-accented rounded-md bg-neutral-900 flex flex-col w-full">
 
 		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 py-2 flex items-center gap-3">
 
@@ -122,7 +142,7 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-factory" class="w-28 justify-between"
 								:color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'">
 								<span :class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }">
@@ -132,37 +152,66 @@
 
 							<template #content>
 								<UCard variant="subtle" :ui="{ body: 'p-3 sm:p-3' }">
-									<div class="space-y-2">
-										<div v-for="prod in prods" :key="prod.id" class="flex items-center gap-3">
+									<div class="space-y-3">
+										<div v-for="(group, index) in prodGroups" :key="group.recipeId" class="space-y-2">
 
-											<div class="flex-1 min-w-0 flex items-center gap-1.5">
-												<img :src="gameStore.itemImgs[prod.machineId]" class="size-5" />
-												<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[prod.machineId] ?? '') }}</span>
+											<USeparator v-if="index > 0" :ui="{ border:'border-muted' }" />
+
+											<div v-if="group.recipe" class="flex items-center justify-end gap-3">
+
+												<div class="flex items-center gap-1">
+
+													<UTooltip v-if="group.recipe.inputs && group.recipe.inputs.length > 0" v-for="input in group.recipe.inputs" :key="input.id" :text="$t(gameStore.itemNames[input.id] ?? '')">
+														<div class="flex items-center gap-1">
+															<img :src="gameStore.itemImgs[input.id]" class="size-4" />
+															<span class="text-xs text-muted">{{ formatNumber(input.count, 3) }}</span>
+														</div>
+													</UTooltip>
+
+													<UIcon v-if="group.recipe.inputs && group.recipe.inputs.length > 0" name="i-lucide-move-right" class="text-muted text-xs" />
+
+													<UTooltip v-for="output in group.recipe.outputs" :key="output.id" :text="$t(gameStore.itemNames[output.id] ?? '')">
+														<div class="flex items-center gap-1">
+															<img :src="gameStore.itemImgs[output.id]" class="size-4" />
+															<span class="text-xs text-muted">{{ formatNumber(output.count, 3) }}</span>
+														</div>
+													</UTooltip>
+
+												</div>
+
+												<span class="text-muted text-xs">{{ formatTime(group.recipe.seconds) }}</span>
+
 											</div>
 
-											<UBadge size="sm" variant="outline" color="neutral">
-												+{{ getProdAssignmentRate(prod) }} <small>/s</small>
-											</UBadge>
+											<div v-for="prod in group.prods" :key="`${prod.id}_${prod.machineId}`" class="flex items-center gap-3">
 
-											<UTooltip :text="$t(gameStore.itemNames[prod.machineId] ?? '')">
-												<UBadge size="sm" variant="outline"
-													:color="(gameStore.availableCounts[prod.machineId] ?? 0) >= prod.selectedCount ? 'success' : 'neutral'"
-													:class="{ 'text-muted':(gameStore.availableCounts[prod.machineId] ?? 0) < prod.selectedCount }"
-													:label="formatNumber(gameStore.availableCounts[prod.machineId] ?? 0)" />
-											</UTooltip>
+												<div class="flex-1 min-w-0 flex items-center gap-1.5">
+													<img :src="gameStore.itemImgs[prod.machineId]" class="size-5" />
+													<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[prod.machineId] ?? '') }}</span>
+													<span class="text-muted text-xs text-nowrap">+{{ formatNumber(getProdAssignmentRate(prod), 3) }} <small>/s</small></span>
+												</div>
 
-											<div class="flex items-center gap-2 justify-end">
+												<UTooltip :text="$t(gameStore.itemNames[prod.machineId] ?? '')">
+													<UBadge size="sm" variant="outline"
+														:color="(gameStore.availableCounts[prod.machineId] ?? 0) >= prod.selectedCount ? 'success' : 'neutral'"
+														:class="{ 'text-muted':(gameStore.availableCounts[prod.machineId] ?? 0) < prod.selectedCount }"
+														:label="formatNumber(gameStore.availableCounts[prod.machineId] ?? 0)" />
+												</UTooltip>
 
-												<UButton :color="gameStore.canUnassignProdMachine(prod, prod.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"
-													:disabled="gameStore.canUnassignProdMachine(prod, prod.selectedCount ?? 0) !== 0"
-													@click="gameStore.unassignProdMachine(prod, prod.selectedCount ?? 0)" />
+												<div class="flex items-center gap-2 justify-end">
 
-												<span v-if="prod.assignedCount > 0" class="min-w-6 text-center text-xs">{{ formatNumber(prod.assignedCount) }}</span>
-												<span v-else class="min-w-6 text-center text-xs text-muted">{{ formatNumber(prod.assignedCount) }}</span>
+													<UButton :color="gameStore.canUnassignProdMachine(prod, prod.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-minus" size="xs"
+														:disabled="gameStore.canUnassignProdMachine(prod, prod.selectedCount ?? 0) !== 0"
+														@click="gameStore.unassignProdMachine(prod, prod.selectedCount ?? 0)" />
 
-												<UButton :color="gameStore.canAssignProdMachine(prod, prod.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
-													:disabled="gameStore.canAssignProdMachine(prod, prod.selectedCount ?? 0) !== 0"
-													@click="gameStore.assignProdMachine(prod, prod.selectedCount ?? 0)" />
+													<span v-if="prod.assignedCount > 0" class="min-w-6 text-center text-xs">{{ formatNumber(prod.assignedCount) }}</span>
+													<span v-else class="min-w-6 text-center text-xs text-muted">{{ formatNumber(prod.assignedCount) }}</span>
+
+													<UButton :color="gameStore.canAssignProdMachine(prod, prod.selectedCount ?? 0) === 0 ? 'primary' : 'neutral'" variant="subtle" icon="i-lucide-plus" size="xs"
+														:disabled="gameStore.canAssignProdMachine(prod, prod.selectedCount ?? 0) !== 0"
+														@click="gameStore.assignProdMachine(prod, prod.selectedCount ?? 0)" />
+
+												</div>
 
 											</div>
 
@@ -183,7 +232,7 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-warehouse" class="w-28 justify-between"
 								:color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
 								<span>{{ gameStore.maxCapacities?.[item?.id ?? ''] ?? 0 }}</span>
@@ -197,11 +246,8 @@
 											<div class="flex-1 flex items-center gap-1.5">
 												<img :src="gameStore.itemImgs[storage.storerId]" class="size-5" />
 												<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[storage.storerId] ?? '') }}</span>
+												<span class="text-muted text-xs text-nowrap">+{{ formatNumber(storage.stock) }}</span>
 											</div>
-
-											<UBadge size="sm" variant="outline" color="neutral">
-												+{{ formatNumber(storage.stock) }}
-											</UBadge>
 
 											<UTooltip :text="$t(gameStore.itemNames[storage.storerId] ?? '')">
 												<UBadge size="sm" variant="outline"
@@ -244,7 +290,11 @@
 
 				<div class="p-3 space-y-2">
 
-					<h3 class="text-xs italic text-muted">{{ $t('labels.inputs') }}</h3>
+					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
+						{{ $t('labels.inputs') }}
+						<UIcon name="i-lucide-move-right" />
+						<img :src="gameStore.itemImgs[item.id]" class="size-4" />
+					</h3>
 
 					<div v-for="link in inputs" :key="link.id" class="flex items-center gap-3">
 
@@ -253,11 +303,11 @@
 							<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.sourceId] ?? '') }}</span>
 						</div>
 
-						<span class="text-xs">{{ formatNumber(link.count) }}</span>
+						<span class="text-xs" :class="{ 'text-muted':link.count == 0 }">{{ formatNumber(link.count) }}</span>
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-route" class="w-28 justify-between"
 								color="neutral">
 								<span :class="{ 'text-muted':getLinkRate(link) === 0 }">
@@ -273,6 +323,7 @@
 											<div class="flex-1 flex items-center gap-1.5">
 												<img :src="gameStore.itemImgs[conveyance.conveyorId]" class="size-5" />
 												<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[conveyance.conveyorId] ?? '') }}</span>
+												<span class="text-muted text-xs text-nowrap">+{{ formatNumber(conveyance.capacity / conveyance.seconds, 3) }} <small>/s</small></span>
 											</div>
 
 											<UTooltip :text="$t(gameStore.itemNames[conveyance.conveyorId] ?? '')">
@@ -316,7 +367,11 @@
 
 				<div class="p-3 space-y-2">
 
-					<h3 class="text-xs italic text-muted">{{ $t('labels.outputs') }}</h3>
+					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
+						{{ $t('labels.outputs') }}
+						<img :src="gameStore.itemImgs[item.id]" class="size-4" />
+						<UIcon name="i-lucide-move-right" />
+					</h3>
 
 					<div v-for="link in outputs" :key="link.id" class="flex items-center gap-3">
 
@@ -327,7 +382,7 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-route" class="w-28 justify-between"
 								color="neutral">
 								<span :class="{ 'text-muted':getLinkRate(link) === 0 }">
@@ -343,6 +398,7 @@
 											<div class="flex-1 flex items-center gap-1.5">
 												<img :src="gameStore.itemImgs[conveyance.conveyorId]" class="size-5" />
 												<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[conveyance.conveyorId] ?? '') }}</span>
+												<span class="text-muted text-xs text-nowrap">+{{ formatNumber(conveyance.capacity / conveyance.seconds, 3) }} <small>/s</small></span>
 											</div>
 
 											<UTooltip :text="$t(gameStore.itemNames[conveyance.conveyorId] ?? '')">

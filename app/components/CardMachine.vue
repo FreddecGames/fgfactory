@@ -30,7 +30,7 @@
 
 <template>
 
-	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
+	<UCollapsible class="ring ring-accented rounded-md bg-neutral-900 flex flex-col w-full">
 
 		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 py-2 flex items-center gap-3">
 
@@ -64,8 +64,8 @@
 						<div class="flex items-center gap-3">
 
 							<div class="flex-1 flex items-center gap-1.5">
-								<img :src="gameStore.itemImgs[assignment.id]" class="size-5" />
-								<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[assignment.id] ?? '') }}</span>
+								<img :src="gameStore.itemImgs[assignment.recipeId]" class="size-5" />
+								<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[assignment.recipeId] ?? '') }}</span>
 							</div>
 
 							<div class="flex items-center gap-2 justify-end">

@@ -37,7 +37,7 @@
 
 <template>
 
-	<UCollapsible class="ring ring-default rounded-md bg-neutral-900 flex flex-col w-full">
+	<UCollapsible class="ring ring-accented rounded-md bg-neutral-900 flex flex-col w-full">
 
 		<UButton variant="subtle" color="neutral" trailing-icon="i-lucide-chevron-down" class="ring-0 py-2 flex items-center gap-3">
 

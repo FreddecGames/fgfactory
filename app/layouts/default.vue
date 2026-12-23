@@ -323,7 +323,7 @@
 
 	<!-- Loading -->
 	<div v-if="isLoading" class="h-dvh flex flex-col items-center justify-center py-12 px-3 text-center">
-		<div class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-3">
+		<div class="ring ring-accented rounded-md bg-neutral-900 p-3 space-y-3">
 
 			<h1 class="text-xl font-bold text-white flex items-center justify-center gap-1.5">
 				<img :src="appPath('/favicon.png')" :alt="$t('gameName')" class="size-6 object-contain" />
@@ -340,7 +340,7 @@
 
 	<!-- Loading error -->
 	<div v-else-if="loadingError" class="h-dvh flex flex-col items-center justify-center py-12 px-3 text-center">
-		<div class="ring ring-default rounded-md bg-neutral-900 p-3 space-y-3">
+		<div class="ring ring-accented rounded-md bg-neutral-900 p-3 space-y-3">
 
 			<div class="flex flex-col space-y-1">
 				<UIcon name="i-lucide-alert-triangle" class="w-12 h-12 text-error mx-auto" />

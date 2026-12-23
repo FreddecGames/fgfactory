@@ -41,9 +41,18 @@ interface Item {
 	count: number
 }
 
+interface Recipe {
+
+	id: string
+
+	inputs?: { id: string, count: number }[]
+	outputs: { id: string, count: number }[]
+	seconds: number
+}
 interface Prod {
 
 	id: string
+	recipeId : string
 
 	inputs?: { id: string, count: number }[]
 	outputs: { id: string, count: number }[]
@@ -145,6 +154,7 @@ export const useGameStore = defineStore('game', {
 		items: [] as Item[],
 		prods: [] as Prod[],
 		links: [] as Link[],
+		recipes: [] as Recipe[],
 		manuals: [] as Manual[],
 		storages: [] as Storage[],
 		victories: [] as Victory[],
@@ -480,6 +490,17 @@ export const useGameStore = defineStore('game', {
 					? Object.entries(recipeData.inputs).map(([id, count]) => ({ id, count: Number(count) }))
 					: undefined
 
+				const newRecipe: Recipe = {
+
+					id: recipeData.id,
+
+					inputs: recipeInputs,
+					outputs: recipeOutputs,
+					seconds: Number(recipeData.seconds) || 0,
+				}
+
+				this.recipes.push(newRecipe)
+
 				if (recipeData.machines && recipeData.machines.length > 0) {
 
 					if (recipeData.machines.includes('manual')) {
@@ -514,7 +535,8 @@ export const useGameStore = defineStore('game', {
 
 						const newProd: Prod = {
 
-							id: recipeData.id,
+							id: `${recipeData.id}_${machineId}`,
+							recipeId: recipeData.id,
 
 							inputs: machineInputs.length > 0 ? machineInputs : undefined,
 							outputs: recipeOutputs,
