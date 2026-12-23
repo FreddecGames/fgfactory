@@ -52,6 +52,7 @@
 		"uranium": "Uranium",
 		"nitrogen": "Nitrogen Gas",
 		"sam": "SAM",
+		"excited_photonic_matter": "Excited Photonic Matter",
 
 		"iron_ingot": "Iron Ingot",
 		"copper_ingot": "Copper Ingot",
@@ -85,7 +86,8 @@
 		"time_crystal": "Time Crystal",
 		"sam_fluctuator": "SAM Fluctuator",
 		"dark_matter_crystal": "Dark Matter Crystal",
-
+		"dark_matter_residue": "Dark Matter Residue",
+		
 		"screws": "Screws",
 		"cable": "Cable",
 		"stator": "Stator",

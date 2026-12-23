@@ -159,7 +159,7 @@
 
 											<div v-if="group.recipe" class="flex items-center justify-end gap-3">
 
-												<div class="flex items-center gap-1">
+												<div class="flex items-center gap-3">
 
 													<UTooltip v-if="group.recipe.inputs && group.recipe.inputs.length > 0" v-for="input in group.recipe.inputs" :key="input.id" :text="$t(gameStore.itemNames[input.id] ?? '')">
 														<div class="flex items-center gap-1">
