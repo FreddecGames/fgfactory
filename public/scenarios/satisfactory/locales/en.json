@@ -31,7 +31,9 @@
 		"fluid_conveyors": "Pipelines",
 		"energy_storers": "Power Storages",
 		"solid_storers": "Storage Containers",
-		"fluid_storers": "Fluid Buffers"
+		"fluid_storers": "Fluid Buffers",
+
+		"onboarding": "Onboarding"
 	},
 
 	"items":{
@@ -183,7 +185,9 @@
 		"storer_solid_2": "Storage Container Mk.2",
 
 		"storer_fluid_1": "Fluid Buffer Mk.1",
-		"storer_fluid_2": "Fluid Buffer Mk.2"
+		"storer_fluid_2": "Fluid Buffer Mk.2",
+
+		"onboarding_0": "Start Here"
 	},
 
 	"recipes":{
@@ -294,5 +298,20 @@
 		"singularity_cell": "Singularity Cell",
 
 		"ballistic_warp_drive": "Ballistic Warp Drive"
+	},
+
+	"desc":{
+
+		"onboarding_0": "Crash-landed on an alien world with nothing but a massive student debt to the ruthless megacorporation \"Big Company\", your mission is to pave over this paradise. You will mine ores and automate production lines so complex they make your brain hurt. To meet absurdly escalating corporate quotas, you must finalize the project and ship off millions of useless widgets to achieve your ultimate dream: winning the coveted \"Employee of the Month\" plaque.",
+		"onboarding_1": "The first automation machine has been unlocked, so now you can automate Biomass gathering. Let's go to work!",
+		"onboarding_2": "Good job! A little more complex than Biomass gathering, you can now produce Energy. Most of the machines need energy to operate so let's produce some ;)",
+		"onboarding_3": "Excellent! You've mastered the basics and can now tackle more advanced production challenges. Let's automate smelting!",
+		"onboarding_4": "This mission grants access to standardized storage item. Organize your production lines and prepare your factory for exponential expansion. Remember: a tidy inventory is the reflection of a productive mind.",
+		"onboarding_5": "Congratulations! You're on the last installation mission and are now ready to take on the full challenge. Automate everything, discover new resources, and build complex production lines to achieve your ultimate goal of becoming the ultimate \"Employee of the Month\"!",
+
+		"assembling": "Part Assembly is the mission where \"Big Company\" gently suggests you stop working like a medieval peasant and finally build Constructors and Assemblers.",
+
+		"phase_0": "The Project Assembly is to build a massive production line that produces tons of widgets. This will require all of your skills and knowledge, so get ready to put everything you've learned to the test! First build the \"Space Elevator\" machine!",
+		"phase_1": "Your planetary foothold is established, and it is time to look upward. Smart Plating is a precision components will form the foundational framework of our orbital Distribution Platform. The future of humanity is waiting to be assembled."
 	}
 }
