@@ -140,7 +140,7 @@
 							<span class="text-xs text-start truncate">{{ $t('labels.prods') }}</span>
 						</div>
 
-						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-factory" class="w-28 justify-between"
@@ -230,7 +230,7 @@
 							<span class="text-xs text-start truncate">{{ $t('labels.storages') }}</span>
 						</div>
 
-						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-warehouse" class="w-28 justify-between"
@@ -305,7 +305,7 @@
 
 						<span class="text-xs" :class="{ 'text-muted':link.count == 0 }">{{ formatNumber(link.count) }}</span>
 
-						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-route" class="w-28 justify-between"
@@ -380,7 +380,7 @@
 							<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.destId] ?? '') }}</span>
 						</div>
 
-						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)]' }">
+						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
 								icon="i-lucide-route" class="w-28 justify-between"
