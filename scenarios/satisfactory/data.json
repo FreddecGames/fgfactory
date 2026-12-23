@@ -1,9 +1,9 @@
 {
 	"tabs":[
 
+		{ "id":"missions", "icon":"i-lucide-award" },
 		{ "id":"items", "icon":"i-lucide-boxes" },
-		{ "id":"machines", "icon":"i-lucide-factory" },
-		{ "id":"missions", "icon":"i-lucide-award" }
+		{ "id":"machines", "icon":"i-lucide-factory" }
 	],
 
 	"items":[
@@ -155,7 +155,9 @@
 		{ "id":"storer_solid_2", "type":"storer", "tab":"machines", "group":"solid_storers", "usage":"solid", "slots":2 },
 
 		{ "id":"storer_fluid_1", "type":"storer", "tab":"machines", "group":"fluid_storers", "usage":"fluid", "slots":1 },
-		{ "id":"storer_fluid_2", "type":"storer", "tab":"machines", "group":"fluid_storers", "usage":"fluid", "slots":2 }
+		{ "id":"storer_fluid_2", "type":"storer", "tab":"machines", "group":"fluid_storers", "usage":"fluid", "slots":2 },
+
+		{ "id":"onboarding_0", "type":"mission", "tab":"missions", "group":"onboarding" }
 	],
 
 	"recipes":[
