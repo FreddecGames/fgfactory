@@ -419,7 +419,11 @@ export const useGameStore = defineStore('game', {
 			
 			// Win conditions
 
-			this.winConditions = scenarioData && scenarioData.winConditions ? scenarioData.winConditions : null	
+			const winConditions = scenarioData.winConditions
+				? Object.fromEntries(Object.entries(scenarioData.winConditions).map(([id, count]) => [id, Number(count)]))
+				: null
+
+			this.winConditions = winConditions
 
 			// Tabs
 

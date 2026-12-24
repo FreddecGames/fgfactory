@@ -19,6 +19,9 @@
 		const results = []
 
 		for (const prod of gameStore.prods) {
+			
+			if (!gameStore.unlockedProdIds.includes(prod.id)) continue
+
 			if (prod.machineId === props.id)
 				results.push(prod)
 		}

@@ -19,6 +19,9 @@
 		const results = []
 
 		for (const link of gameStore.links) {
+			
+			if (!gameStore.unlockedLinkIds.includes(link.id)) continue
+
 			for (const conveyance of link.conveyances) {
 				if (conveyance.conveyorId === props.id) {
 					results.push({

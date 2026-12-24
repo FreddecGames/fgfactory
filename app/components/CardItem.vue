@@ -23,6 +23,8 @@
 
 		for (const prod of gameStore.prods) {
 
+			if (!gameStore.unlockedProdIds.includes(prod.id)) continue
+
 			for (const output of prod.outputs) {
 				if (output.id === props.id)
 					results.push(prod)
@@ -57,6 +59,8 @@
 
 		for (const storage of gameStore.storages) {
 
+			if (!gameStore.unlockedStorageIds.includes(storage.id)) continue
+
 			if (storage.itemId === props.id)
 				results.push(storage)
 		}
@@ -70,6 +74,8 @@
 
 		for (const link of gameStore.links) {
 
+			if (!gameStore.unlockedLinkIds.includes(link.id)) continue
+
 			if (link.destId === props.id)
 				results.push(link)
 		}
@@ -82,6 +88,8 @@
 		const results = []
 
 		for (const link of gameStore.links) {
+
+			if (!gameStore.unlockedLinkIds.includes(link.id)) continue
 
 			if (link.sourceId === props.id)
 				results.push(link)
@@ -182,12 +190,11 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-factory" class="w-28 justify-between"
-								:color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'">
-								<span :class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }">
-									<small v-if="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0" class="text-nowrap">+</small>{{ gameStore.prodRates[item?.id ?? ''] }} <small>/s</small>
-								</span>
+								:color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'"
+								:class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }">
+								<span><small v-if="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0" class="text-nowrap">+</small>{{ gameStore.prodRates[item?.id ?? ''] }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>
@@ -270,7 +277,7 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-warehouse" class="w-28 justify-between"
 								:color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
 								<span>{{ gameStore.maxCapacities?.[item?.id ?? ''] ?? 0 }}</span>
@@ -343,12 +350,11 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-route" class="w-28 justify-between"
-								color="neutral">
-								<span :class="{ 'text-muted':getLinkRate(link) === 0 }">
-									<small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small>
-								</span>
+								color="neutral"
+								:class="{ 'text-muted':getLinkRate(link) === 0 }">
+								<span><small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>
@@ -416,12 +422,11 @@
 
 						<UPopover :content="{ align: 'end' }" :ui="{ content: 'w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] md:max-w-sm' }">
 
-							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down" :ui="{ leadingIcon:'text-muted' }"
+							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-route" class="w-28 justify-between"
-								color="neutral">
-								<span :class="{ 'text-muted':getLinkRate(link) === 0 }">
-									<small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small>
-								</span>
+								color="neutral"
+								:class="{ 'text-muted':getLinkRate(link) === 0 }">
+								<span><small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>

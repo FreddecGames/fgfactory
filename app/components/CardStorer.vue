@@ -19,6 +19,9 @@
 		const results = []
 
 		for (const storage of gameStore.storages) {
+
+			if (!gameStore.unlockedStorageIds.includes(storage.id)) continue
+			
 			if (storage.storerId === props.id)
 				results.push(storage)
 		}

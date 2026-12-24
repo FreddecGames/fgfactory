@@ -7,7 +7,7 @@
 	const groupedItems = computed(() => {
 
 		return gameStore.items
-			.filter((item: any) => item.tab === gameStore.selectedTab)
+			.filter((item: any) => item.tab === gameStore.selectedTab && gameStore.unlockedItemIds.includes(item.id))
 			.reduce((groups: Record<string, any[]>, item: any) => {
 
 			const group = item.group
@@ -23,7 +23,10 @@
 
 <template>
 
-	<div v-for="(items, group) in groupedItems" :key="group" class="space-y-2">
+	<div v-if="Object.keys(groupedItems).length < 1" class="mt-1 bg-neutral-900 rounded-md ring ring-accented px-3 py-2 text-center">
+		<span class="text-xs text-muted italic">{{ $t('labels.noItem') }}</span>
+	</div>
+	<div v-else v-for="(items, group) in groupedItems" :key="group" class="space-y-2">
 
 		<h4 class="text-[10px] uppercase font-bold text-neutral-400">{{ $t('groups.' + group) }}</h4>
 
