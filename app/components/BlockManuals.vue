@@ -18,6 +18,9 @@
 		const results = []
 
 		for (const manual of gameStore.manuals) {
+
+			if (!gameStore.unlockedManualIds.includes(manual.id)) continue
+
 			for (const output of manual.outputs) {
 				if (output.id === props.id)
 					results.push(manual)

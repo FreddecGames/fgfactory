@@ -481,7 +481,7 @@ export const useGameStore = defineStore('game', {
 
 					const newStorage: Storage = {
 
-						id: itemData.id,
+						id: `${itemData.id}_${storerData.id}`,
 						itemId: itemData.id,
 
 						stock: (Number(storerData.slots) || 0) * (Number(itemData.stack) || Infinity),

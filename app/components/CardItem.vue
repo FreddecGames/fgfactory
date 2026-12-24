@@ -76,7 +76,12 @@
 
 			if (!gameStore.unlockedLinkIds.includes(link.id)) continue
 
-			if (link.destId === props.id)
+			if (link.destId !== props.id) continue
+
+			const isUnlockedRecipeInput = prods.value.some(prod =>
+				prod.inputs?.some(input => input.id === link.sourceId))
+
+			if (isUnlockedRecipeInput)
 				results.push(link)
 		}
 
@@ -91,7 +96,14 @@
 
 			if (!gameStore.unlockedLinkIds.includes(link.id)) continue
 
-			if (link.sourceId === props.id)
+			if (link.sourceId !== props.id) continue
+
+			const isUnlockedRecipeOutput = gameStore.prods.some(prod =>
+				gameStore.unlockedProdIds.includes(prod.id) &&
+				prod.inputs?.some(input => input.id === link.sourceId) &&
+				prod.outputs.some(output => output.id === link.destId))
+
+			if (isUnlockedRecipeOutput)
 				results.push(link)
 		}
 
@@ -107,10 +119,16 @@
 
 	const getLinkRate = (link: (typeof gameStore.links)[number]): number => {
 
-		return link.conveyances.reduce((rate, conveyance) => {
+		return getUnlockedConveyances(link).reduce((rate, conveyance) => {
 
 			return rate + conveyance.capacity / conveyance.seconds * conveyance.assignedCount
 		}, 0)
+	}
+
+	const getUnlockedConveyances = (link: (typeof gameStore.links)[number]) => {
+
+		return link.conveyances.filter(conveyance =>
+			gameStore.unlockedItemIds.includes(conveyance.conveyorId))
 	}
 
 	const getItemLink = (id: string) => {
@@ -359,7 +377,7 @@
 
 							<template #content>
 								<div class="p-3 space-y-2">
-									<div v-for="conveyance in link.conveyances" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
+									<div v-for="conveyance in getUnlockedConveyances(link)" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
 
 										<div class="flex-1 flex items-center gap-1.5">
 											<img :src="gameStore.itemImgs[conveyance.conveyorId]" class="size-5" />
@@ -431,7 +449,7 @@
 
 							<template #content>
 								<div class="p-3 space-y-2">
-									<div v-for="conveyance in link.conveyances" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
+									<div v-for="conveyance in getUnlockedConveyances(link)" :key="`${link.id}_${conveyance.conveyorId}`" class="flex items-center gap-3">
 
 										<div class="flex-1 flex items-center gap-1.5">
 											<img :src="gameStore.itemImgs[conveyance.conveyorId]" class="size-5" />
