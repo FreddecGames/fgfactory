@@ -4,7 +4,7 @@ export const useFormatNumber = () => {
 
 	const { locale } = useI18n()
 
-	const formatNumber = (value: number | null | undefined, maxDecimals = 0): string => {
+	const formatNumber = (value: number | null | undefined, maxDecimals = 2): string => {
 
 		if (value === null || value === undefined || isNaN(value)) {
 			return ''
@@ -16,9 +16,8 @@ export const useFormatNumber = () => {
 			formatters.set(locale.value, localeFormatters)
 		}
 
-		const showTwoDecimals = value > 1000
 		const minimumFractionDigits = 0
-		const maximumFractionDigits = showTwoDecimals ? 2 : maxDecimals
+		const maximumFractionDigits = maxDecimals
 		const formatterKey = `${minimumFractionDigits}:${maximumFractionDigits}`
 
 		let formatter = localeFormatters.get(formatterKey)

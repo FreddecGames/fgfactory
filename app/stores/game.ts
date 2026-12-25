@@ -1058,12 +1058,6 @@ export const useGameStore = defineStore('game', {
 				}
 			}
 
-			for (const link of this.links) {
-				for (const conveyance of link.conveyances) {
-					rates[link.sourceId] = (rates[link.sourceId] ?? 0) - (conveyance.capacity / conveyance.seconds * conveyance.assignedCount)
-				}
-			}
-
 			this.prodRates = rates
 		},
 

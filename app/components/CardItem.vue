@@ -182,12 +182,8 @@
 				<span class="text-start truncate">{{ $t(gameStore.itemNames[item?.id ?? ''] ?? '') }}</span>
 			</div>
 
-			<UBadge variant="outline" :color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'">
-				<span :class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }" class="text-nowrap"><small v-if="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0">+</small>{{ gameStore.prodRates[item?.id ?? ''] }} <small>/s</small></span>
-			</UBadge>
-
-			<UBadge  variant="outline" :color="(item?.count ?? 0) >= (gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) ? 'error' : 'neutral'">
-				<span :class="{ 'text-muted':item?.count === 0 }">{{ item?.count }} / {{ gameStore.maxCapacities?.[item?.id ?? ''] ?? 0 }}</span>
+			<UBadge  variant="outline" color="neutral">
+				<span :class="{ 'text-muted':item?.count === 0 }">{{ formatNumber(item?.count) }} / {{ formatNumber(gameStore.maxCapacities?.[item?.id ?? ''] ?? 0) }}</span>
 			</UBadge>
 
 		</UButton>
@@ -210,9 +206,9 @@
 
 							<UButton variant="subtle" size="xs" trailing-icon="i-lucide-chevron-down"
 								icon="i-lucide-factory" class="w-28 justify-between"
-								:color="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0 ? 'success' : (gameStore.prodRates?.[item?.id ?? ''] ?? 0) < 0 ? 'error' : 'neutral'"
+								color="neutral"
 								:class="{ 'text-muted':gameStore.prodRates[item?.id ?? ''] === 0 }">
-								<span><small v-if="(gameStore.prodRates?.[item?.id ?? ''] ?? 0) > 0" class="text-nowrap">+</small>{{ gameStore.prodRates[item?.id ?? ''] }} <small>/s</small></span>
+								<span>{{ formatNumber(gameStore.prodRates[item?.id ?? ''], 2) }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>
@@ -353,8 +349,6 @@
 
 					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
 						{{ $t('labels.inputs') }}
-						<UIcon name="i-lucide-move-right" />
-						<img :src="gameStore.itemImgs[item?.id ?? '']" class="size-4" />
 					</h3>
 
 					<div v-for="link in inputs" :key="link.id" class="flex items-center gap-3">
@@ -372,7 +366,7 @@
 								icon="i-lucide-route" class="w-28 justify-between"
 								color="neutral"
 								:class="{ 'text-muted':getLinkRate(link) === 0 }">
-								<span><small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small></span>
+								<span>{{ getLinkRate(link) }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>
@@ -427,13 +421,13 @@
 
 					<h3 class="flex items-center gap-1.5 text-xs italic text-muted">
 						{{ $t('labels.outputs') }}
-						<img :src="gameStore.itemImgs[item?.id ?? '']" class="size-4" />
-						<UIcon name="i-lucide-move-right" />
 					</h3>
 
 					<div v-for="link in outputs" :key="link.id" class="flex items-center gap-3">
 
 						<NuxtLink :to="getItemLink(link.destId)" class="flex-1 flex items-center gap-1.5">
+							<img :src="gameStore.itemImgs[item?.id ?? '']" class="size-5" />
+							<UIcon name="i-lucide-move-right" class="text-xs text-muted" />
 							<img :src="gameStore.itemImgs[link.destId]" class="size-5" />
 							<span class="text-xs text-start truncate">{{ $t(gameStore.itemNames[link.destId] ?? '') }}</span>
 						</NuxtLink>
@@ -444,7 +438,7 @@
 								icon="i-lucide-route" class="w-28 justify-between"
 								color="neutral"
 								:class="{ 'text-muted':getLinkRate(link) === 0 }">
-								<span><small v-if="getLinkRate(link) > 0" class="text-nowrap">+</small>{{ getLinkRate(link) }} <small>/s</small></span>
+								<span>{{ getLinkRate(link) }} <small>/s</small></span>
 							</UButton>
 
 							<template #content>
