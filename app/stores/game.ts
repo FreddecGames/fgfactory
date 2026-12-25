@@ -1193,6 +1193,11 @@ export const useGameStore = defineStore('game', {
 				if (!this.unlockedItemIds.includes(link.destId)) requirementsMet = false
 				if (!this.unlockedItemIds.includes(link.sourceId)) requirementsMet = false
 				if (!link.conveyances.some(c => this.unlockedItemIds.includes(c.conveyorId))) requirementsMet = false
+				
+				if (!this.prods.some(prod =>
+					this.unlockedProdIds.includes(prod.id) &&
+					prod.inputs?.some(input => input.id === link.sourceId) &&
+					prod.outputs.some(output => output.id === link.destId))) requirementsMet = false
 
 				if (requirementsMet && !unlockedLinkIds.has(link.id)) {
 					unlockedLinkIds.add(link.id)
