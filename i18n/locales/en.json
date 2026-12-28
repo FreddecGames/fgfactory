@@ -35,7 +35,8 @@
 	},
 
 	"scenario_satisfactory": "Big Company",
-
+	"scenario_techtonica": "Going Deeper",
+	
 	"scenarios":{
 		"title": "Scenarios",
 		"current": "Current Scenario",

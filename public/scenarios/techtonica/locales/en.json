@@ -1,0 +1,23 @@
+{
+	"tabs": {
+
+		"items": "Items",
+		"machines": "Machines"
+	},
+
+	"groups":{
+
+		"energy": "Energy",
+
+		"assemblers": "Assemblers"
+	},
+
+	"items":{
+
+		"assembler_1": "Assembler",
+		"assembler_2": "Assembler MKII"
+	},
+
+	"recipes":{
+	}
+}
