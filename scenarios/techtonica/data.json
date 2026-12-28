@@ -1,0 +1,24 @@
+{
+	"tabs":[
+
+		{ "id":"items", "icon":"i-lucide-boxes" },
+		{ "id":"machines", "icon":"i-lucide-factory" }
+	],
+
+	"items":[
+
+		{ "id":"energy", "type":"item", "subtype":"energy", "tab":"items", "group":"energy", "stack":1000 },
+
+		{ "id":"electric_motor", "type":"item", "tab":"items", "group":"components", "stack":500 },
+		{ "id":"relay_circuit", "type":"item", "tab":"items", "group":"components", "stack":500 },
+
+		{ "id":"assembler_1", "type":"machine", "tab":"machines", "group":"assemblers", "speed":2, "energy":50 },
+		{ "id":"assembler_2", "type":"machine", "tab":"machines", "group":"assemblers", "speed":4, "energy":300 }
+	],
+
+	"recipes":[
+
+		{ "id":"assembler_1", "machines":[ "manual" ], "seconds":4, "outputs":{ "assembler_1":1 }, "inputs":{ "inserter":2, "iron_frame":2 } },
+		{ "id":"assembler_2", "machines":[ "manual" ], "seconds":60, "outputs":{ "assembler_2":1 }, "inputs":{ "assembler_1":2, "electric_motor":2, "relay_circuit":2 } }
+	]
+}
